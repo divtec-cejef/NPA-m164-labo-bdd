@@ -1,0 +1,60 @@
+# Architecture du Labo base de données — Module 164
+
+Cette première version décrit l’architecture proposée pour démarrer les activités 4.1 et 4.2. Le frontend reste à initialiser. Les comportements attendus sont définis dans les [spécifications fonctionnelles](SPECIFICATIONS.md), les [fiches d’activité](docs/references/activites/) et le [modèle Pokémon pédagogique](docs/references/modeles/modele-pokemon.md).
+
+## Référence technique
+
+Le dépôt local `../2024-SFA-TTI-JS-Vue-Vuetify-Pokedex/` a été consulté en lecture seule au commit `45965a7`. Les chemins de la première colonne sont relatifs à ce dépôt. Le Labo reprend son organisation générale et peut être développé et déployé indépendamment.
+
+| Code observé dans le Pokédex | Application au Labo |
+| --- | --- |
+| `src/main.js`, `src/plugins/index.js` et `src/App.vue` initialisent Vue, installent Vuetify, Pinia et le routeur, puis rendent les pages dans une enveloppe commune. | Garder ce point d’entrée et cette enveloppe pour l’en-tête, la navigation par cours et l’espace de travail. |
+| `vite.config.mjs` et `src/router/index.js` configurent Vite, l’alias `@` et la génération des routes depuis `src/pages/` avec `unplugin-vue-router`. | Conserver Vite, l’alias `@` et Vue Router. Déclarer explicitement les routes et leurs règles d’accès pour les relier au catalogue d’activités. |
+| `src/plugins/vuetify.js` centralise le thème et les icônes. Les pages et les composants sont organisés dans des dossiers distincts. | Garder cette organisation et configurer un thème commun adapté au travail en classe et au projecteur. |
+| `src/stores/pokemonStore.js` et `src/stores/authStore.js` sont des *Option Stores* Pinia. Le premier gère le catalogue et les favoris, le second la session associée à l’API du Pokédex. | Utiliser des *Setup Stores* Pinia pour suivre la Composition API du Labo. Conserver le principe de persistance locale pour le travail de l’apprenti et confier la session formateur et les réglages partagés au client Supabase. |
+| `src/main.js` et les composants emploient JavaScript et la Composition API. `.github/workflows/deploy.yml` compile `dist/` pour GitHub Pages. | Écrire le Labo en TypeScript avec la Composition API et `<script setup lang="ts">`. Publier le résultat du build Vite sur Vercel. |
+
+## Organisation du frontend
+
+| Emplacement prévu | Responsabilité |
+| --- | --- |
+| `src/main.ts`, `src/App.vue`, `src/plugins/` | Démarrage, enveloppe commune, configuration de Vuetify. |
+| `src/router/`, `src/pages/` | Routes, contrôle d’accès, écrans d’activité et écran d’administration. |
+| `src/components/` | MLD interactif, panneau d’édition, formulaire et tableau des enregistrements. |
+| `src/activities/` | Catalogue des activités, scénarios guidés, références et règles propres à chaque activité implémentée. |
+| `src/domain/` | Structures du modèle et fonctions TypeScript de simulation et de validation, indépendantes de Vue. |
+| `src/stores/` | État réactif du travail par activité, état de la session formateur et réglages publiés. |
+| `src/services/` | Lecture et écriture dans `localStorage`, client Supabase et synchronisation des réglages. |
+| `supabase/migrations/` | Schéma des réglages partagés et politiques d’accès, versionnés avec le code. |
+
+Définir les stores avec `defineStore(id, () => { … })`, `ref` ou `reactive` pour l’état, `computed` pour les valeurs dérivées et des fonctions pour les actions. Retourner toutes les propriétés d’état du store ainsi que les getters et actions exposés.
+
+Le catalogue relie un identifiant stable, par exemple `4.1`, à son cours, à son écran et à son état de disponibilité. Une URL comme `/cours/4/activites/4.1` ouvre directement une activité. La navigation et le routeur appliquent la même règle pour les apprentis après chargement des réglages. Une activité masquée est absente du menu et inaccessible. Une activité visible et verrouillée reste affichée et son ouverture est bloquée. Les activités encore à détailler peuvent figurer au catalogue comme indisponibles.
+
+## Modèle et simulation
+
+- Définir les tables, les champs, les relations et les propriétés attendues à partir du modèle pédagogique du Labo. Dériver de cette définition le MLD simplifié de 4.1, le MLD typé de référence qui sert de point de départ à 4.2, et le MLD complet de correction. Les scénarios et jeux de données fictifs appartiennent aux activités.
+- Partager le même état entre les modes libre et guidé, le panneau d’édition et l’éditeur contextuel. Le formulaire et le tableau de la table active se recalculent à partir du modèle courant et de ses enregistrements.
+- Valider une insertion ou une modification avant de l’appliquer. Contrôler les types, les clés et les contraintes applicables à l’activité. Après une modification du modèle, signaler les enregistrements devenus incompatibles et conserver leurs valeurs.
+- Évaluer la conception à la demande avec les critères pédagogiques de l’activité. Invalider les résultats des tables affectées par une modification, y compris les tables liées lorsque la compatibilité des clés change.
+
+## Persistance du travail
+
+Sauvegarder par activité un document JSON versionné dans `localStorage`, avec les choix de modélisation, les enregistrements simulés et la progression guidée. À la restauration, vérifier la version et la structure avant de charger le document. En cas d’échec d’écriture, conserver le travail en mémoire et signaler que sa reprise après actualisation est incertaine. Une réinitialisation confirmée agit sur l’activité concernée.
+
+Au premier démarrage de 4.2, reprendre les types de 4.1 si le MLD en cours est entièrement validé. Sinon, partir du MLD typé de référence. Sauvegarder cette base dans l’état de 4.2 pour que les modifications ultérieures de 4.1 n’écrasent pas le travail repris. Initialiser les enregistrements selon le scénario de 4.2. Le stockage de cette progression reste dans le navigateur de l’apprenti.
+
+## Réglages partagés et mode formateur
+
+- Stocker une ligne par activité dans Supabase, identifiée par le même identifiant que le catalogue, avec quatre booléens correspondant à la visibilité, au verrouillage, à la correction et au mode guidé. Conserver les modifications de l’écran formateur dans un brouillon local et publier les réglages du cours en une seule opération à la demande. Confirmer l’enregistrement après succès du serveur et garder le brouillon si la sauvegarde échoue.
+- Utiliser Supabase Auth pour le formateur et des politiques RLS pour autoriser la lecture publique des réglages et réserver l’écriture aux comptes formateurs explicitement autorisés. Protéger cette autorisation côté Supabase. La sortie du mode formateur déconnecte la session. L’aperçu des activités masquées ou verrouillées est accessible aux formateurs autorisés lorsque l’activité est implémentée.
+- Charger les réglages avant d’autoriser l’accès apprenti, puis écouter les changements via Supabase Realtime et relire les réglages après reconnexion. Si le chargement initial échoue, afficher une erreur avec possibilité de réessayer. Si une activité ouverte devient indisponible, retirer l’écran d’activité et conserver le travail local. L’activation du guidé s’applique par défaut à la prochaine ouverture ou actualisation. Si le guidé est désactivé pendant son usage, le passage au libre sans perte de travail reste à confirmer selon les spécifications.
+- Le réglage de correction pilote son affichage. Les corrections embarquées restent inspectables dans le code livré au navigateur. Le guide est réservé à l’interface formateur et son panneau peut rester fermé pendant une démonstration.
+
+## Hébergement et vérification
+
+Déployer la SPA sur Vercel à partir du dossier `dist/` produit par Vite. Configurer la réécriture des URL d’activité vers `index.html` pour permettre leur ouverture et leur actualisation. Fournir l’URL et la clé publique Supabase dans l’environnement du build. Conserver les clés privilégiées côté serveur.
+
+Prévoir des tests unitaires sur les règles de simulation et de validation, la reprise 4.1 → 4.2 et la restauration locale. Vérifier dans deux sessions distinctes qu’un apprenti ne peut pas écrire les réglages, qu’une sauvegarde formateur se propage, que les liens directs respectent la visibilité et le verrouillage et qu’une actualisation conserve le travail. Tester aussi un lien direct sur le déploiement Vercel.
+
+Les premiers jeux de données, les critères d’acceptation des types alternatifs et les valeurs initiales des réglages restent à valider. Les versions des dépendances et les commandes seront fixées à l’initialisation du frontend.
