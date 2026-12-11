@@ -15,6 +15,11 @@ const router = createRouter({
     { path: '/', redirect: { name: 'course', params: { courseId: '1' } } },
     { path: '/cours/:courseId', name: 'course', component: CoursePage },
     { path: '/cours/:courseId/activites/:activityId', name: 'activity', component: ActivityPage },
+    {
+      path: '/cours/:courseId/activites/4.1/guide',
+      name: 'types-instructor-guide',
+      component: () => import('@/pages/TypesInstructorGuidePage.vue'),
+    },
     { path: '/cours/:courseId/connexion', name: 'sign-in', component: SignInPage },
     { path: '/cours/:courseId/gestion', name: 'instructor', component: InstructorPage },
     { path: '/introuvable', name: 'not-found', component: NotFoundPage },
@@ -34,16 +39,23 @@ router.beforeEach(async to => {
   await auth.ready
   const params = { courseId: course.id }
 
+  if (to.name === 'types-instructor-guide') {
+    if (course.id !== '4') return { name: 'not-found' }
+    if (!auth.isInstructor) return { name: 'sign-in', params }
+    return
+  }
   if (to.name === 'instructor' && !auth.isInstructor) return { name: 'sign-in', params }
   if (to.name === 'sign-in' && auth.isInstructor) return { name: 'instructor', params }
   if (to.name !== 'activity') return
 
   const activity = findActivity(course, to.params.activityId)
   if (!activity) return { name: 'not-found' }
-  if (auth.isInstructor) return
+  if (auth.isInstructor && activity.id !== '4.1') return
 
   const settings = useSettingsStore()
-  if (!await settings.refresh()) return { name: 'course', params, query: { access: 'unavailable' } }
+  const loaded = await settings.refresh()
+  if (auth.isInstructor) return
+  if (!loaded) return { name: 'course', params, query: { access: 'unavailable' } }
 
   const access = activityAccess(settings.published?.[activity.id], false)
   if (access !== 'open') return { name: 'course', params, query: { access } }

@@ -49,7 +49,7 @@ L'espace de travail présente le titre, les consignes utiles, le simulateur et l
 | 3 | 3.2 — Séparer et relier les données | Séparer les informations, relier les occurrences, puis révéler les identifiants et introduire PK/FK. | À détailler |
 | 3 | 3.3 — Transformer un MCD en MLD | Construire des clés dans un MLD et tester les choix avec des missions métier et des saisies. | À détailler |
 | 3 | 3.4 — Découvrir les tables associatives | Comparer une FK de chaque côté et une table associative sur les mêmes missions N:N. | À détailler |
-| 4 | 4.1 — Attribuer les types de données | Compléter le MLD simplifié avec les types et paramètres, expérimenter et contrôler les tables. | [Spécifiée, prioritaire](docs/references/activites/4.1-types-de-donnees.md) |
+| 4 | 4.1 — Attribuer les types de données | Compléter le MLD simplifié avec les types et paramètres, expérimenter et contrôler les tables. | [Implémentée](docs/references/activites/4.1-types-de-donnees.md) |
 | 4 | 4.2 — Attribuer les contraintes | Compléter le MLD typé avec les contraintes, expérimenter et contrôler les tables. | [Spécifiée, prioritaire](docs/references/activites/4.2-contraintes.md) |
 
 Utiliser les neuf entrées du catalogue pour préparer la navigation et les lignes de gestion du formateur. Un écran limité au titre peut servir à vérifier le squelette et les réglages, avec un état « À venir » tant que l’exercice est en préparation. Les six activités à détailler restent au stade de l’intention pédagogique. Les activités 4.1 et 4.2 sont prévues au cours 4, après les PK/FK du cours 3. Chacune démarre indépendamment à partir du modèle de référence.
@@ -62,7 +62,7 @@ Accès direct au simulateur, sans étapes imposées. L'utilisateur manipule le m
 
 ### Découverte guidée
 
-Même simulateur et mêmes données, enrichis d'un scénario pas à pas : question, manipulation, observation, révélation progressive et explication. Prévoir précédent, suivant, indication de progression et possibilité de recommencer. Les actions exigées par une étape sont définies dans sa spécification ; ne pas imposer une évaluation automatique des réponses libres. Une étape ne doit pas révéler une notion ou une solution avant le moment prévu.
+Même simulateur et mêmes données, enrichis d'un scénario pas à pas : question, manipulation, observation, révélation progressive et explication. Prévoir précédent, suivant, indication de progression et possibilité de recommencer. Les actions exigées par une étape sont définies dans sa spécification ; ne pas imposer une évaluation automatique des réponses libres. Une étape ne doit pas révéler une notion ou une solution avant le moment prévu. En 4.1, des repères indiquent les étapes et une barre indique la progression dans l’étape active. Le bouton Suivant fait défiler les explications et attend les manipulations demandées dans la table Dresseur. Le tutoriel se termine après la validation d’une table.
 
 ### Disponibilité et mode initial
 
@@ -109,11 +109,11 @@ Pour les activités 4.1 et 4.2, et comme principe réutilisable lorsqu'il convie
 - En dessous du MLD : formulaire de la seule table sélectionnée, puis ses seuls enregistrements. Le changement de table actualise ces espaces sans effacer les données des autres tables. Aucun grand formulaire regroupant l'ensemble du modèle.
 - Fiche de référence, besoins métier et contrôle de la table sont accessibles à proximité. La fiche d'aide n'affiche pas directement les réponses de l'exercice.
 
-En 4.1, seules les propriétés de type et leurs paramètres sont éditables ; en 4.2, seules les contraintes supplémentaires sont éditables. Les noms, relations et clés préexistants restent fixes. Les exceptions et choix propres à une activité sont définis dans son fichier.
+En 4.1, le panneau de configuration reste visible. Le MLD occupe toute la largeur disponible, suivi du formulaire d’application de la table active et de ses données enregistrées en base de données. Le glossaire donne le sens des champs. Les données d’exemple permettent d’en observer les valeurs. Seules les propriétés de type et leurs paramètres sont éditables en 4.1. En 4.2, seules les contraintes supplémentaires sont éditables. Les noms, relations et clés préexistants restent fixes. Les exceptions et choix propres à une activité sont définis dans son fichier.
 
 ## 9. Formulaires et enregistrements simulés
 
-Le formulaire reflète le modèle réellement construit, même si celui-ci ne répond pas aux besoins métier. Les contrôles sont générés selon les types et contraintes applicables au stade pédagogique : texte, nombre, date, longueur, présence, unicité, etc. Les contraintes non encore enseignées ne doivent pas être introduites prématurément. Les simplifications de l'interface sont explicitement présentées comme une simulation, non comme des comportements automatiques de MySQL.
+Le formulaire reflète le modèle réellement construit, même si celui-ci ne répond pas aux besoins métier. Les contrôles sont générés selon les types et contraintes applicables au stade pédagogique : texte, nombre, date, longueur, présence, unicité, etc. Les contraintes non encore enseignées ne doivent pas être introduites prématurément. Présenter les comportements qui dépendent de la configuration de la base dans le contexte de l’activité.
 
 Lorsque les clés sont introduites, les PK simples peuvent être générées automatiquement par la simulation ; les FK/PFK utilisent des listes d'occurrences existantes avec libellés lisibles. Les enregistrements affichent les valeurs effectivement stockées, notamment les identifiants numériques. Une PFK n'est pas générée indépendamment ; la clé composite porte sur la combinaison des champs. Respecter l'intégrité référentielle ; ne pas inventer de cascade de suppression. Le refus de suppression d'une ligne référencée est le comportement prudent proposé dans les activités 4.1 et 4.2.
 
@@ -130,7 +130,7 @@ Deux actions distinctes :
 | Enregistrer | Les données saisies sont-elles compatibles avec le modèle actuellement construit ? |
 | Contrôler cette table | Le modèle construit satisfait-il les besoins métier de l'activité ? |
 
-Le contrôle de la conception est effectué à la demande lorsqu'il est prévu. Pour 4.1, appliquer la [grille de contrôle des types](docs/references/activites/4.1-types-de-donnees.md#grille-de-contrôle-des-types) pour distinguer adapté, fonctionnel mais peu adapté (avertissement non bloquant) et inadapté ou incomplet (bloquant). Vérifier aussi la compatibilité des clés. Pour 4.2, distinguer correct et incorrect et accepter des numéros de groupes équivalents selon la fiche d’activité.
+Le contrôle de la conception est effectué à la demande lorsqu'il est prévu. Pour 4.1, le contrôle peut porter sur la table active ou sur les six tables. Appliquer la [grille de contrôle des types](docs/references/activites/4.1-types-de-donnees.md#grille-de-contrôle-des-types) et afficher le résultat sur chaque champ du MLD avec une icône et une explication à la demande. Vérifier aussi la compatibilité des clés. Pour 4.2, distinguer correct et incorrect et accepter des numéros de groupes équivalents selon la fiche d’activité.
 
 Afficher l'avancement table par table ; invalider un contrôle devenu obsolète après une modification, y compris sur les tables liées si nécessaire. Les retours indiquent ce qui doit être revu sans révéler immédiatement la solution. La réussite d'une expérimentation n'est obligatoire pour terminer que si la spécification de l'activité l'exige.
 

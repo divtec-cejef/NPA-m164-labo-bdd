@@ -1,7 +1,10 @@
 <template>
   <v-app>
     <a class="skip-link" href="#workspace">Aller au contenu</a>
-    <header class="app-header">
+    <main v-if="inStandaloneGuide" id="workspace" class="guide-window" tabindex="-1">
+      <RouterView v-if="auth.isInstructor" />
+    </main>
+    <header v-else class="app-header">
       <div class="brand">
         <v-btn
           v-if="mobile"
@@ -31,7 +34,7 @@
       </div>
     </header>
 
-    <div class="app-layout">
+    <div v-if="!inStandaloneGuide" class="app-layout">
       <aside id="course-menu" v-show="!mobile || menuOpen" class="sidebar">
         <CourseNav
           v-if="route.matched.length"
@@ -91,15 +94,22 @@ const { smAndDown: mobile } = useDisplay()
 const menuOpen = ref(false)
 const course = computed(() => findCourse(route.params.courseId) ?? courses[0])
 const inManagement = computed(() => route.name === 'instructor')
+const inStandaloneGuide = computed(() => route.name === 'types-instructor-guide')
 
-settings.startListening()
+watch(() => route.matched, matched => {
+  if (matched.length && !inStandaloneGuide.value) settings.startListening()
+}, { immediate: true })
 
 watch(() => auth.isInstructor, (isInstructor, wasInstructor) => {
   if (wasInstructor && !isInstructor) {
     const activity = findActivity(course.value, route.params.activityId)
-    if (inManagement.value || (activity && activityAccess(settings.published?.[activity.id], false) !== 'open')) {
+    if (inManagement.value || inStandaloneGuide.value || (activity && activityAccess(settings.published?.[activity.id], false) !== 'open')) {
       void router.replace({ name: 'course', params: { courseId: course.value.id } })
     }
   }
 })
 </script>
+
+<style scoped>
+.guide-window { padding-inline: 16px; }
+</style>

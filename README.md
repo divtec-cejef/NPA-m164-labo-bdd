@@ -24,7 +24,7 @@ La phase de conception se termine sur un MLD complet. Le formateur distribue ens
 
 ## État du projet
 
-Le squelette propose la navigation des quatre cours, les neuf écrans d’activité « À venir » et la gestion des réglages par le formateur. Les exercices interactifs sont en préparation. Les activités 1.1, 4.1 et 4.2 sont spécifiées. Les activités 4.1 et 4.2 restent prioritaires, chacune étant utilisable indépendamment du reste du parcours.
+Le Labo propose la navigation des quatre cours et la gestion des réglages par le formateur. L’activité [4.1 — Attribuer les types de données](docs/references/activites/4.1-types-de-donnees.md) est disponible dans le cours 4 avec son MLD interactif et ses données simulées. Les huit autres activités affichent « À venir ». Les activités 1.1 et 4.2 sont spécifiées.
 
 ## Technologies
 

@@ -31,7 +31,7 @@
               <v-icon icon="mdi-lock-outline" size="17" /> Verrouillée
             </span>
             <span v-else class="activity-status">
-              À venir <v-icon icon="mdi-arrow-right" size="19" />
+              {{ activity.id === '4.1' ? 'Ouvrir' : 'À venir' }} <v-icon icon="mdi-arrow-right" size="19" />
             </span>
           </component>
         </li>

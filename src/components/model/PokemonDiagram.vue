@@ -1,0 +1,383 @@
+<template>
+  <div class="model-diagram">
+    <p class="scroll-hint">Fais défiler le schéma horizontalement pour voir toutes les tables.</p>
+    <div class="diagram-scroll" tabindex="0" aria-label="Schéma des six tables">
+      <div class="diagram">
+        <span v-for="diagramLine in diagramLines" :key="diagramLine" class="diagram-line" :class="diagramLine" aria-hidden="true" />
+        <article
+          v-for="table in tableNames" :key="table" class="model-table" :class="{ active: activeTable === table }"
+          :style="{ gridArea: table }" :aria-label="table"
+        >
+          <header class="model-table-header">
+            <strong v-if="readOnly">{{ table }}</strong>
+            <button
+              v-else type="button" class="table-button" :aria-pressed="activeTable === table"
+              @click="emit('select-table', table)"
+            >
+              {{ table }}
+            </button>
+            <small v-if="!readOnly" class="table-progress">
+              {{ typedCount(table) }}/{{ pokemonModel[table].length }}
+              <v-icon v-if="validatedTables?.includes(table)" icon="mdi-check-circle" size="14" aria-label="Validée" />
+            </small>
+          </header>
+          <ul class="model-fields">
+            <li v-for="{ field, id, type, feedback } in tableFields[table]" :key="id">
+              <div v-if="readOnly" class="model-field">
+                <span v-if="field.key" class="field-key">{{ field.key }}</span>
+                <span class="field-name">{{ field.name }}</span>
+                <code>{{ formatType(field.type) }}</code>
+              </div>
+              <v-menu v-else :close-on-content-click="false" location="bottom start">
+                <template #activator="{ props: activator }">
+                  <v-tooltip :disabled="!feedback || activator['aria-expanded'] === 'true'" :text="feedback?.message" location="top" :open-delay="200">
+                    <template #activator="{ props: tooltip }">
+                      <button
+                        v-bind="feedback ? mergeProps(activator, tooltip) : activator" type="button" class="model-field"
+                        :class="{
+                          'active-field': activeField === id,
+                          'guided-field': guidedField?.id === id,
+                          'guided-structure': guidedField?.id === id && guidedField.part === 'structure',
+                          'guided-type': guidedField?.id === id && guidedField.part === 'type',
+                        }"
+                        :aria-label="`${id}, ${field.key ? field.key + ', ' : ''}${type ? formatType(type) : 'sans type'}${feedback ? ', ' + feedbackStates[feedback.level].label : ''}`"
+                        @click="emit('select-field', table, field)"
+                      >
+                        <span v-if="field.key" class="field-key">{{ field.key }}</span>
+                        <span class="field-name">{{ field.name }}</span>
+                        <code>{{ formatType(type) }}</code>
+                        <v-icon
+                          v-if="feedback" class="feedback-icon" :class="feedback.level"
+                          :icon="feedbackStates[feedback.level].icon" size="15" aria-hidden="true"
+                        />
+                      </button>
+                    </template>
+                  </v-tooltip>
+                </template>
+                <template #default="{ isActive }">
+                  <div class="field-popover">
+                    <header>
+                      <strong>{{ table }}.{{ field.name }}</strong>
+                      <v-btn icon="mdi-close" size="x-small" variant="text" aria-label="Fermer l’éditeur du champ" @click="isActive.value = false" />
+                    </header>
+                    <small v-if="field.reference">Référence {{ field.reference }}.{{ primaryField(field.reference)?.name }}</small>
+                    <p v-if="feedback" class="popover-feedback" :class="feedback.level">
+                      <v-icon :icon="feedbackStates[feedback.level].icon" size="16" aria-hidden="true" />
+                      {{ feedbackStates[feedback.level].label }} · {{ feedback.message }}
+                    </p>
+                    <DataTypePicker
+                      class="mt-2" :label="`Type de ${field.name}`" :model-value="type"
+                      @update:model-value="emit('change-type', table, field, $event)"
+                    />
+                  </div>
+                </template>
+              </v-menu>
+            </li>
+          </ul>
+        </article>
+      </div>
+    </div>
+    <ul v-if="!readOnly" class="feedback-legend" aria-label="Légende du contrôle">
+      <li v-for="({ label, icon }, level) in feedbackStates" :key="level">
+        <v-icon class="feedback-icon" :class="level" :icon="icon" size="17" aria-hidden="true" />
+        {{ label }}
+      </li>
+    </ul>
+    <details class="relations">
+      <summary>Relations et légende des clés</summary>
+      <p>PK · clé primaire. FK · clé étrangère. PFK · champ de la clé primaire composite et clé étrangère.</p>
+      <ul>
+        <li v-for="{ table, field, target, primary } in relationships" :key="fieldId(table, field)">
+          {{ table }}.{{ field.name }} référence {{ target }}.{{ primary.name }}
+        </li>
+      </ul>
+    </details>
+  </div>
+</template>
+
+<script setup lang="ts">
+import { computed, mergeProps } from 'vue'
+import type { FeedbackLevel, TableAssessment } from '@/activities/types/assessment'
+import type { GuidedField } from '@/activities/types/guided'
+import { formatType, typeParametersError } from '@/domain/dataTypes'
+import type { DataType } from '@/domain/dataTypes'
+import { fieldId, pokemonModel, primaryField, relationships, tableNames } from '@/domain/pokemonModel'
+import type { ModelField, TableName } from '@/domain/pokemonModel'
+import type { ModelTypes } from '@/domain/records'
+import DataTypePicker from './DataTypePicker.vue'
+
+const props = withDefaults(defineProps<{
+  types?: ModelTypes
+  activeTable?: TableName
+  activeField?: string
+  guidedField?: GuidedField
+  assessments?: Partial<Record<TableName, TableAssessment>>
+  validatedTables?: TableName[]
+  readOnly?: boolean
+}>(), { types: () => ({}) })
+
+const emit = defineEmits<{
+  'select-table': [table: TableName]
+  'select-field': [table: TableName, field: ModelField]
+  'change-type': [table: TableName, field: ModelField, type?: DataType]
+}>()
+
+const diagramLines = [
+  'dresseur-individu', 'individu-espece', 'attaque-association', 'espece-association',
+  'element-principal', 'element-secondaire', 'element-attaque',
+]
+
+const feedbackStates: Record<FeedbackLevel, { label: string, icon: string }> = {
+  adapted: { label: 'Adapté', icon: 'mdi-check-circle-outline' },
+  warning: { label: 'Fonctionnel, à améliorer', icon: 'mdi-alert-outline' },
+  blocked: { label: 'À revoir', icon: 'mdi-close-circle-outline' },
+}
+
+const tableFields = computed(() => Object.fromEntries(tableNames.map(table => [
+  table,
+  pokemonModel[table].map(field => {
+    const id = fieldId(table, field)
+    return { field, id, type: props.types[id], feedback: props.assessments?.[table]?.[field.name] }
+  }),
+])))
+
+function typedCount (table: TableName) {
+  return pokemonModel[table].filter(field => !typeParametersError(props.types[fieldId(table, field)])).length
+}
+</script>
+
+<style scoped>
+.model-diagram {
+  min-width: 0;
+  container-type: inline-size;
+}
+
+.scroll-hint {
+  display: none;
+  margin-bottom: 6px;
+  color: var(--labo-muted);
+  font-size: .78rem;
+}
+
+@container (max-width: 745px) {
+  .scroll-hint { display: block; }
+}
+
+.diagram-scroll {
+  overflow: auto;
+  border: 1px solid var(--labo-line);
+  border-radius: 10px;
+  background: radial-gradient(circle, #c6d8e1 1px, transparent 1.1px) #f3f8fa;
+  background-size: 18px 18px;
+}
+
+.diagram {
+  --gap: 24px;
+  --column: calc((100% - var(--gap) * 2) / 3);
+  --first-row: 19.3rem;
+  --second-row: calc(var(--first-row) + var(--gap));
+  --connector: #7999a9;
+  position: relative;
+  margin: 10px;
+  display: grid;
+  min-inline-size: 724px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-rows: var(--first-row) 9.2rem;
+  gap: var(--gap);
+  grid-template-areas: "Dresseur Individu Espece" "Attaque Attaque_Espece Element";
+  align-items: start;
+}
+
+.diagram-line {
+  position: absolute;
+  pointer-events: none;
+  border-color: var(--connector);
+  border-style: solid;
+  border-width: 0;
+}
+
+.dresseur-individu, .individu-espece, .attaque-association {
+  top: 1.2rem;
+  width: var(--gap);
+  border-top-width: 2px;
+}
+.dresseur-individu, .attaque-association { left: var(--column); }
+.individu-espece { left: calc(var(--column) * 2 + var(--gap)); }
+.attaque-association { top: calc(var(--second-row) + 1.2rem); }
+
+.dresseur-individu::after, .individu-espece::after, .attaque-association::after,
+.espece-association::after, .element-principal::after, .element-secondaire::after, .element-attaque::after {
+  content: "";
+  position: absolute;
+  border: solid var(--connector);
+  border-width: 0 2px 2px 0;
+  width: 6px;
+  height: 6px;
+}
+.dresseur-individu::after, .individu-espece::after, .attaque-association::after { right: 2px; top: -4px; transform: rotate(-45deg); }
+
+.espece-association {
+  top: 17.5rem;
+  left: calc(var(--column) * 1.5 + var(--gap));
+  width: calc(var(--column) + var(--gap) - 25px);
+  height: calc(var(--second-row) - 17.5rem);
+  border: none;
+  background:
+    linear-gradient(var(--connector), var(--connector)) right top / 2px calc(100% - 15px) no-repeat,
+    linear-gradient(var(--connector), var(--connector)) left calc(100% - 15px) / 100% 2px no-repeat,
+    linear-gradient(var(--connector), var(--connector)) left bottom / 2px 15px no-repeat;
+}
+.espece-association::after { left: -2px; bottom: 2px; transform: rotate(45deg); }
+
+.element-principal, .element-secondaire {
+  top: 17.5rem;
+  height: calc(var(--second-row) - 17.5rem);
+  border-left-width: 2px;
+}
+.element-principal { right: 24px; }
+.element-secondaire { right: 36px; }
+.element-principal::after, .element-secondaire::after, .element-attaque::after { top: 2px; left: -4px; transform: rotate(225deg); }
+
+.element-attaque {
+  top: calc(var(--second-row) + 8.125rem);
+  left: 1.3rem;
+  right: 1.3rem;
+  height: .95rem;
+  border-width: 0 2px 2px;
+}
+.element-attaque::before {
+  content: "";
+  position: absolute;
+  right: -2px;
+  bottom: 100%;
+  height: 1.875rem;
+  border-right: 2px solid var(--connector);
+}
+
+.model-table {
+  z-index: 1;
+  background: var(--labo-surface);
+  border: 1px solid #acc2cf;
+  border-radius: 8px;
+  overflow: hidden;
+  box-shadow: 0 2px 5px #19394c12;
+}
+
+.model-table.active {
+  border-color: var(--labo-accent);
+  box-shadow: 0 0 0 2px #0a697526;
+}
+
+.model-table-header {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 38px;
+  padding-inline: 9px;
+  background: #e7eff6;
+  color: #17384b;
+}
+
+.active .model-table-header {
+  background: var(--labo-accent);
+  color: #fff;
+}
+
+.table-button {
+  flex: 1;
+  min-height: 36px;
+  display: flex;
+  align-items: center;
+  text-align: start;
+  font-weight: 740;
+  font-size: .9rem;
+}
+
+.table-progress {
+  display: flex;
+  gap: 4px;
+  align-items: center;
+  padding-inline-start: 7px;
+  border-inline-start: 1px solid currentColor;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.model-fields {
+  padding: 0;
+  list-style: none;
+}
+
+.model-field {
+  display: grid;
+  grid-template-columns: 27px minmax(0, 1fr) auto 15px;
+  align-items: center;
+  gap: 4px;
+  width: 100%;
+  min-height: 30px;
+  padding: 3px 6px;
+  border-top: 1px solid var(--labo-line);
+  text-align: start;
+  font-size: .76rem;
+}
+
+button.model-field:hover,
+.active-field {
+  background: #e7f6f6;
+}
+
+.model-field:focus-visible, .table-button:focus-visible {
+  outline-offset: -2px;
+}
+
+.field-key {
+  color: #276379;
+  background: #e4f1f4;
+  border-radius: 3px;
+  padding-inline: 2px;
+  text-align: center;
+  font-size: .66rem;
+  font-weight: 750;
+}
+
+.field-name { grid-column: 2; font-weight: 620; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.model-field code { grid-column: 3; color: #3c5f71; font-size: .7rem; }
+
+.guided-field {
+  background: #e9f7f7;
+  box-shadow: inset 3px 0 var(--labo-accent);
+}
+.guided-structure .field-key,
+.guided-structure .field-name,
+.guided-type code {
+  border-radius: 3px;
+  color: #07535b;
+  background: #c4e9e9;
+}
+.model-field .feedback-icon { grid-column: 4; }
+.feedback-icon.adapted, .popover-feedback.adapted { color: #206649; }
+.feedback-icon.warning, .popover-feedback.warning { color: #7b5110; }
+.feedback-icon.blocked, .popover-feedback.blocked { color: #9b2734; }
+.feedback-legend { display: flex; flex-wrap: wrap; gap: 5px 14px; padding: 0; margin-top: 10px; list-style: none; }
+.feedback-legend li { display: flex; align-items: center; gap: 5px; font-size: .8rem; }
+.popover-feedback { display: flex; align-items: baseline; gap: 6px; margin-top: 6px; font-size: .8rem; }
+
+.relations {
+  margin-top: 10px;
+  color: var(--labo-muted);
+  font-size: .8rem;
+}
+.relations summary { cursor: pointer; color: var(--labo-accent); font-weight: 650; }
+.relations ul { margin: 6px 0 0 18px; }
+
+.field-popover {
+  width: min(310px, 88vw);
+  padding: 12px;
+  border: 1px solid var(--labo-line);
+  border-radius: 9px;
+  background: var(--labo-surface);
+  box-shadow: 0 6px 25px #0b304638;
+}
+.field-popover header { display: flex; align-items: center; justify-content: space-between; gap: 5px; }
+.field-popover small { color: var(--labo-muted); }
+</style>
