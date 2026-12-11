@@ -5,6 +5,56 @@
   --labo-surface: #fff;
   --labo-tint: #e2f3f4;
   --labo-accent: #096a74;
+  --labo-on-accent: #fff;
+  --labo-sidebar: #ecf2f8;
+  --labo-course-active: #d8edf3;
+  --labo-on-course-active: #075866;
+  --labo-control-line: #aebfce;
+  --labo-panel: #edf4f8;
+  --labo-subtle: #f9fbfd;
+  --labo-hover: #e3eff6;
+  --labo-diagram: #f3f8fa;
+  --labo-diagram-dot: #c6d8e1;
+  --labo-guide: #f4fbfb;
+  --labo-highlight: #c4e9e9;
+  --labo-note-bg: #fcecf2;
+  --labo-note-ink: #541632;
+  --labo-note-line: #dca1b9;
+  --labo-note-accent: #9c2d60;
+  --labo-success: #206649;
+  --labo-warning: #7b5110;
+  --labo-error: #9b2734;
+  --labo-shadow: #0b304638;
+}
+
+.v-theme--laboDark {
+  color-scheme: dark;
+  --labo-ink: #e4eff5;
+  --labo-muted: #a9bdca;
+  --labo-line: #3a505e;
+  --labo-surface: #172630;
+  --labo-tint: #233e47;
+  --labo-accent: #83d7dc;
+  --labo-on-accent: #102b30;
+  --labo-sidebar: #14232e;
+  --labo-course-active: #22414a;
+  --labo-on-course-active: #a6edf0;
+  --labo-control-line: #6d8796;
+  --labo-panel: #233744;
+  --labo-subtle: #1c2e3a;
+  --labo-hover: #263f4a;
+  --labo-diagram: #13242e;
+  --labo-diagram-dot: #385563;
+  --labo-guide: #172e36;
+  --labo-highlight: #31535b;
+  --labo-note-bg: #402638;
+  --labo-note-ink: #ffd9e9;
+  --labo-note-line: #975874;
+  --labo-note-accent: #f29dc4;
+  --labo-success: #8de1b0;
+  --labo-warning: #ffd185;
+  --labo-error: #ffb3be;
+  --labo-shadow: #0006;
 }
 
 .v-application {
@@ -73,7 +123,7 @@ a {
 .brand-icon {
   width: 46px;
   height: 46px;
-  color: #fff;
+  color: var(--labo-on-accent);
   background: var(--labo-accent);
 }
 
@@ -98,7 +148,7 @@ a {
 
 .sidebar {
   padding: 22px 14px;
-  background: #ecf2f8;
+  background: var(--labo-sidebar);
   border-right: 1px solid var(--labo-line);
 }
 
@@ -140,14 +190,14 @@ a {
 }
 
 .nav-current > .nav-course {
-  background: #d8edf3;
-  color: #075866;
+  background: var(--labo-course-active);
+  color: var(--labo-on-course-active);
 }
 
 .nav-activities {
   margin: 7px 0 12px 17px;
   padding-left: 8px;
-  border-left: 1px solid #c6d7e6;
+  border-left: 1px solid var(--labo-control-line);
 }
 
 .nav-activity {
@@ -184,7 +234,7 @@ a {
 
 .nav-course > :is(a, button):hover,
 a.nav-activity:hover {
-  background: #e3eff6;
+  background: var(--labo-hover);
   color: var(--labo-accent);
 }
 
@@ -220,7 +270,7 @@ a.nav-activity:hover {
 }
 
 .course-tabs .selected-tab {
-  color: #fff;
+  color: var(--labo-on-accent);
   border-color: var(--labo-accent);
   background: var(--labo-accent);
 }
@@ -287,7 +337,7 @@ h1 {
 
 a.activity-card:hover {
   border-color: var(--labo-accent);
-  background: #fbfefe;
+  background: var(--labo-subtle);
 }
 
 .activity-icon {
@@ -317,12 +367,12 @@ a.activity-card:hover {
 }
 
 .activity-card.is-locked {
-  background: #eef3f7;
+  background: var(--labo-panel);
   color: var(--labo-muted);
 }
 
 .is-locked .activity-icon {
-  background: #dfe8f0;
+  background: var(--labo-line);
   color: var(--labo-muted);
 }
 
@@ -370,7 +420,7 @@ a.activity-card:hover {
 
 .draft-status {
   margin-bottom: 14px;
-  color: #765011;
+  color: var(--labo-warning);
   font-weight: 650;
   font-size: .875rem;
 }
@@ -400,7 +450,7 @@ a.activity-card:hover {
 
 .management-table thead th {
   padding-block: 13px !important;
-  background: #edf4f8;
+  background: var(--labo-panel);
   color: var(--labo-ink);
   font-weight: 700 !important;
   vertical-align: middle;
@@ -423,7 +473,7 @@ a.activity-card:hover {
 }
 
 .management-table tbody tr:nth-child(even) {
-  background: #f9fbfd;
+  background: var(--labo-subtle);
 }
 
 .management-table td .v-input__control {

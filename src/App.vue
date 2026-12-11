@@ -26,6 +26,14 @@
           Mode formateur actif
         </v-chip>
         <v-btn
+          :icon="isDark ? 'mdi-white-balance-sunny' : 'mdi-weather-night'"
+          variant="text"
+          aria-label="Mode sombre"
+          :aria-pressed="isDark"
+          :title="isDark ? 'Activer le mode clair' : 'Activer le mode sombre'"
+          @click="toggleTheme"
+        />
+        <v-btn
           :to="{ name: auth.isInstructor ? 'instructor' : 'sign-in', params: { courseId: course.id } }"
           icon="mdi-cog-outline"
           variant="text"
@@ -77,12 +85,13 @@
 </template>
 
 <script setup lang="ts">
-import { computed, ref, watch } from 'vue'
+import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import { useDisplay } from 'vuetify'
+import { useDisplay, useTheme } from 'vuetify'
 import { courses, findActivity, findCourse } from '@/activities/catalogue'
 import { activityAccess } from '@/activities/settings'
 import CourseNav from '@/components/CourseNav.vue'
+import { isThemePreferenceChange, readThemePreference, saveThemePreference } from '@/services/themePreference'
 import { useAuthStore } from '@/stores/authStore'
 import { useSettingsStore } from '@/stores/settingsStore'
 
@@ -91,10 +100,25 @@ const settings = useSettingsStore()
 const route = useRoute()
 const router = useRouter()
 const { smAndDown: mobile } = useDisplay()
+const theme = useTheme()
+const isDark = computed(() => theme.current.value.dark)
 const menuOpen = ref(false)
 const course = computed(() => findCourse(route.params.courseId) ?? courses[0])
 const inManagement = computed(() => route.name === 'instructor')
 const inStandaloneGuide = computed(() => route.name === 'types-instructor-guide')
+
+function toggleTheme () {
+  const nextTheme = isDark.value ? 'labo' : 'laboDark'
+  theme.change(nextTheme)
+  saveThemePreference(nextTheme)
+}
+
+function synchronizeTheme (event: StorageEvent) {
+  if (isThemePreferenceChange(event)) theme.change(readThemePreference())
+}
+
+onMounted(() => window.addEventListener('storage', synchronizeTheme))
+onUnmounted(() => window.removeEventListener('storage', synchronizeTheme))
 
 watch(() => route.matched, matched => {
   if (matched.length && !inStandaloneGuide.value) settings.startListening()

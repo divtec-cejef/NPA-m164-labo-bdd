@@ -288,12 +288,12 @@ watch(guideFrame, frame => {
   flex-wrap: wrap;
   gap: 2px;
   padding: 3px;
-  border: 1px solid #c9dce5;
+  border: 1px solid var(--labo-line);
   border-radius: 8px;
-  background: #eaf3f7;
+  background: var(--labo-panel);
 }
 .mode-switch button { padding: 5px 9px; border-radius: 5px; font-size: .83rem; font-weight: 650; }
-.mode-switch [aria-pressed="true"] { color: #fff; background: var(--labo-accent); }
+.mode-switch [aria-pressed="true"] { color: var(--labo-on-accent); background: var(--labo-accent); }
 .toolbar-actions .v-btn { letter-spacing: 0; }
 .workspace-card {
   min-width: 0;
@@ -318,7 +318,7 @@ watch(guideFrame, frame => {
 .progress-copy span { grid-column: 1 / -1; }
 .assessment-actions { margin-bottom: 12px; }
 .guide-focus { border-color: var(--labo-accent); }
-.guide-assessment { padding: 8px; border: 1px solid #9fcbd0; border-radius: 6px; background: #f1f9f9; }
+.guide-assessment { padding: 8px; border: 1px solid var(--labo-control-line); border-radius: 6px; background: var(--labo-guide); }
 .model-layout { display: grid; grid-template-columns: minmax(0, 1fr); align-items: start; gap: 14px; }
 
 @container model-card (min-width: 875px) {
@@ -333,12 +333,12 @@ watch(guideFrame, frame => {
   background: var(--labo-surface);
 }
 
-.config-panel header { padding: 8px 11px; background: #edf4f8; border-radius: 8px 8px 0 0; }
+.config-panel header { padding: 8px 11px; background: var(--labo-panel); border-radius: 8px 8px 0 0; }
 .config-panel header h3 { font-size: .95rem; }
 .config-fields { padding: 0 11px; }
 .config-field { padding-block: 8px; border-bottom: 1px solid var(--labo-line); font-size: .82rem; }
 .config-field:last-child { border-bottom: 0; }
-.config-field.guide-field { background: #e9f7f7; }
+.config-field.guide-field { background: var(--labo-tint); }
 .config-field strong { display: inline-block; margin-bottom: 4px; }
 .config-field small { margin-inline-start: 6px; color: var(--labo-muted); }
 .help-title { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
@@ -347,7 +347,7 @@ watch(guideFrame, frame => {
 .help-list dt { font-weight: 700; }
 .help-list dd { color: var(--labo-muted); }
 .description-select { display: flex; gap: 8px; align-items: center; font-weight: 700; }
-.description-select select { appearance: auto; padding: 5px 8px; border: 1px solid #aebfce; border-radius: 6px; }
+.description-select select { appearance: auto; padding: 5px 8px; border: 1px solid var(--labo-control-line); border-radius: 6px; }
 .reset-action { justify-self: end; }
 .resume-guided { justify-self: start; }
 </style>

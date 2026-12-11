@@ -176,7 +176,7 @@ function typedCount (table: TableName) {
   overflow: auto;
   border: 1px solid var(--labo-line);
   border-radius: 10px;
-  background: radial-gradient(circle, #c6d8e1 1px, transparent 1.1px) #f3f8fa;
+  background: radial-gradient(circle, var(--labo-diagram-dot) 1px, transparent 1.1px) var(--labo-diagram);
   background-size: 18px 18px;
 }
 
@@ -266,7 +266,7 @@ function typedCount (table: TableName) {
 .model-table {
   z-index: 1;
   background: var(--labo-surface);
-  border: 1px solid #acc2cf;
+  border: 1px solid var(--labo-control-line);
   border-radius: 8px;
   overflow: hidden;
   box-shadow: 0 2px 5px #19394c12;
@@ -283,13 +283,13 @@ function typedCount (table: TableName) {
   gap: 4px;
   min-height: 38px;
   padding-inline: 9px;
-  background: #e7eff6;
-  color: #17384b;
+  background: var(--labo-panel);
+  color: var(--labo-ink);
 }
 
 .active .model-table-header {
   background: var(--labo-accent);
-  color: #fff;
+  color: var(--labo-on-accent);
 }
 
 .table-button {
@@ -332,7 +332,7 @@ function typedCount (table: TableName) {
 
 button.model-field:hover,
 .active-field {
-  background: #e7f6f6;
+  background: var(--labo-tint);
 }
 
 .model-field:focus-visible, .table-button:focus-visible {
@@ -340,8 +340,8 @@ button.model-field:hover,
 }
 
 .field-key {
-  color: #276379;
-  background: #e4f1f4;
+  color: var(--labo-accent);
+  background: var(--labo-tint);
   border-radius: 3px;
   padding-inline: 2px;
   text-align: center;
@@ -350,10 +350,10 @@ button.model-field:hover,
 }
 
 .field-name { grid-column: 2; font-weight: 620; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.model-field code { grid-column: 3; color: #3c5f71; font-size: .7rem; }
+.model-field code { grid-column: 3; color: var(--labo-muted); font-size: .7rem; }
 
 .guided-field {
-  background: #e9f7f7;
+  background: var(--labo-tint);
   box-shadow: inset 3px 0 var(--labo-accent);
 }
 .guided-structure .field-key,
@@ -361,14 +361,14 @@ button.model-field:hover,
 .guided-type code,
 .model-field .guided-preview-type {
   border-radius: 3px;
-  color: #07535b;
-  background: #c4e9e9;
+  color: var(--labo-ink);
+  background: var(--labo-highlight);
 }
 .guided-preview-type { text-decoration: underline dotted; }
 .model-field .feedback-icon { grid-column: 4; }
-.feedback-icon.adapted, .popover-feedback.adapted { color: #206649; }
-.feedback-icon.warning, .popover-feedback.warning { color: #7b5110; }
-.feedback-icon.blocked, .popover-feedback.blocked { color: #9b2734; }
+.feedback-icon.adapted, .popover-feedback.adapted { color: var(--labo-success); }
+.feedback-icon.warning, .popover-feedback.warning { color: var(--labo-warning); }
+.feedback-icon.blocked, .popover-feedback.blocked { color: var(--labo-error); }
 .feedback-legend { display: flex; flex-wrap: wrap; gap: 5px 14px; padding: 0; margin-top: 10px; list-style: none; }
 .feedback-legend li { display: flex; align-items: center; gap: 5px; font-size: .8rem; }
 .popover-feedback { display: flex; align-items: baseline; gap: 6px; margin-top: 6px; font-size: .8rem; }
@@ -387,7 +387,7 @@ button.model-field:hover,
   border: 1px solid var(--labo-line);
   border-radius: 9px;
   background: var(--labo-surface);
-  box-shadow: 0 6px 25px #0b304638;
+  box-shadow: 0 6px 25px var(--labo-shadow);
 }
 .field-popover header { display: flex; align-items: center; justify-content: space-between; gap: 5px; }
 .field-popover small { color: var(--labo-muted); }

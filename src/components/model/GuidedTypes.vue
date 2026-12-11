@@ -99,9 +99,9 @@ const results = computed(() => example.value?.kind === 'values' ? example.value.
 <style scoped>
 .guided {
   padding: 16px;
-  border: 1px solid #abced6;
+  border: 1px solid var(--labo-line);
   border-radius: 11px;
-  background: #f4fbfb;
+  background: var(--labo-guide);
 }
 .guided header, .guided-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; }
 .guided h2 { font-size: 1.1rem; }
@@ -128,11 +128,11 @@ const results = computed(() => example.value?.kind === 'values' ? example.value.
 .guided-note, .guided-requirement {
   margin-top: 10px;
   padding: 8px 12px;
-  border: 1px solid #dca1b9;
-  border-inline-start: 4px solid #9c2d60;
+  border: 1px solid var(--labo-note-line);
+  border-inline-start: 4px solid var(--labo-note-accent);
   border-radius: 6px;
-  background: #fcecf2;
-  color: #541632;
+  background: var(--labo-note-bg);
+  color: var(--labo-note-ink);
 }
 .guided-note { font-size: .9rem; }
 .example-card {
@@ -148,7 +148,7 @@ const results = computed(() => example.value?.kind === 'values' ? example.value.
 .key-pair { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
 .key-pair > div { display: grid; gap: 3px; padding: 6px 9px; border: 1px solid var(--labo-line); border-radius: 5px; }
 .example-output { flex-basis: 100%; font-weight: 600; margin-top: 4px; }
-.accepted { color: #206649; }
-.refused { color: #9b2734; }
+.accepted { color: var(--labo-success); }
+.refused { color: var(--labo-error); }
 .finish-status { margin-top: 10px; }
 </style>

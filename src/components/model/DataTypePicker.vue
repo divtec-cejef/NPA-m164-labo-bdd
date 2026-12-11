@@ -78,7 +78,7 @@ input {
   width: 100%;
   min-height: 35px;
   padding: 5px 9px;
-  border: 1px solid #aebfce;
+  border: 1px solid var(--labo-control-line);
   border-radius: 6px;
   color: var(--labo-ink);
   background: var(--labo-surface);
@@ -89,6 +89,6 @@ select {
 }
 
 .type-error {
-  color: #9b2734;
+  color: var(--labo-error);
 }
 </style>

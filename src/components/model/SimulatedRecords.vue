@@ -229,19 +229,19 @@ watch(types, () => { errors.value = {} })
   min-height: 36px;
   margin-top: 5px;
   padding: 6px 9px;
-  border: 1px solid #aebfce;
+  border: 1px solid var(--labo-control-line);
   border-radius: 6px;
 }
 .record-field > select { appearance: auto; }
-.record-field > input:disabled, .record-field > select:disabled, .generated-value { background: #edf3f7; color: #4b6375; }
+.record-field > input:disabled, .record-field > select:disabled, .generated-value { background: var(--labo-panel); color: var(--labo-muted); }
 .generated-value { display: flex; align-items: center; font-size: .8rem; }
 .null-choice { display: flex; gap: 6px; align-items: center; width: fit-content; margin-top: 5px; color: var(--labo-muted); font-size: .71rem; }
 .null-choice input { accent-color: var(--labo-accent); }
 .record-actions { display: flex; gap: 7px; flex-wrap: wrap; margin-top: 14px; }
-.field-error { color: #9b2734; }
+.field-error { color: var(--labo-error); }
 .cell-error { display: block; min-width: 120px; line-height: 1.35; }
 .records-table { margin-top: 8px; }
-.records-table th { background: #edf4f8; font-weight: 700; white-space: nowrap; }
+.records-table th { background: var(--labo-panel); font-weight: 700; white-space: nowrap; }
 .records-table td { padding-block: 5px; vertical-align: top; }
 .row-actions { white-space: nowrap; }
 .null-value { color: var(--labo-muted); font-style: italic; font-size: .83rem; }
