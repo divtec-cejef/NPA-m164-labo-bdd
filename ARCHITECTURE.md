@@ -1,6 +1,6 @@
 # Architecture du Labo base de données — Module 164
 
-Cette première version décrit l’architecture proposée pour démarrer les activités 4.1 et 4.2. Le frontend reste à initialiser. Les comportements attendus sont définis dans les [spécifications fonctionnelles](SPECIFICATIONS.md), les [fiches d’activité](docs/references/activites/) et le [modèle Pokémon pédagogique](docs/references/modeles/modele-pokemon.md).
+Le frontend fournit le squelette de navigation et de gestion des activités. Les sections sur la simulation et la persistance du travail décrivent les activités à venir. Les comportements attendus sont définis dans les [spécifications fonctionnelles](SPECIFICATIONS.md), les [fiches d’activité](docs/references/activites/) et le [modèle Pokémon pédagogique](docs/references/modeles/modele-pokemon.md).
 
 ## Référence technique
 
@@ -46,8 +46,8 @@ Sauvegarder par activité un document JSON versionné dans `localStorage`, avec 
 
 ## Réglages partagés et mode formateur
 
-- Stocker une ligne par activité dans Supabase, identifiée par le même identifiant que le catalogue, avec quatre booléens correspondant à la visibilité, au verrouillage, à la correction et au mode guidé. Conserver les modifications de l’écran formateur dans un brouillon local et publier les réglages du cours en une seule opération à la demande. Confirmer l’enregistrement après succès du serveur et garder le brouillon si la sauvegarde échoue.
-- Utiliser Supabase Auth pour le formateur et des politiques RLS pour autoriser la lecture publique des réglages et réserver l’écriture aux comptes formateurs explicitement autorisés. Protéger cette autorisation côté Supabase. La sortie du mode formateur déconnecte la session. L’aperçu des activités masquées ou verrouillées est accessible aux formateurs autorisés lorsque l’activité est implémentée.
+- Stocker une ligne par activité dans Supabase, identifiée par le même identifiant que le catalogue, avec quatre booléens correspondant à la visibilité, au verrouillage, à la correction et au mode guidé. Conserver les modifications de l’écran formateur dans un brouillon local. La fonction SQL `publish_activity_settings` applique en une seule transaction les réglages modifiés du cours, ce qui préserve les autres réglages en cas de publications concurrentes. Confirmer l’enregistrement après succès du serveur et garder le brouillon si la sauvegarde échoue.
+- Utiliser Supabase Auth pour le formateur et des politiques RLS pour autoriser la lecture publique des réglages. Réserver l’écriture aux comptes dont le JWT porte `app_metadata.labo_role = instructor`. La sortie du mode formateur déconnecte la session du navigateur. L’aperçu des activités masquées ou verrouillées est accessible aux formateurs autorisés.
 - Charger les réglages avant d’autoriser l’accès apprenti, puis écouter les changements via Supabase Realtime et relire les réglages après reconnexion. Si le chargement initial échoue, afficher une erreur avec possibilité de réessayer. Mettre à jour le menu et utiliser les réglages synchronisés pour les nouvelles ouvertures. Garder les réglages appliqués à l’activité en cours jusqu’à sa prochaine ouverture ou actualisation. Une publication ne déclenche ni navigation, ni rechargement, ni changement de mode, et conserve le travail local.
 - Le réglage de correction pilote son affichage. Les corrections embarquées restent inspectables dans le code livré au navigateur. Le guide est réservé à l’interface formateur et son panneau peut rester fermé pendant une démonstration.
 
@@ -63,4 +63,4 @@ Déployer la SPA sur Vercel à partir du dossier `dist/` produit par Vite. Confi
 
 Prévoir des tests unitaires sur les règles de simulation et de validation, l’initialisation indépendante de 4.2 et la restauration locale. Vérifier dans deux sessions distinctes qu’un apprenti ne peut pas écrire les réglages, qu’une sauvegarde formateur actualise le menu sans interrompre l’activité ouverte, que les nouvelles ouvertures, y compris par lien direct, respectent la visibilité et le verrouillage et qu’une actualisation conserve le travail. Tester aussi un lien direct sur le déploiement Vercel.
 
-Les critères d’acceptation des types alternatifs sont définis dans la [grille de contrôle de la 4.1](docs/references/activites/4.1-types-de-donnees.md#grille-de-contrôle-des-types). Les premiers jeux de données et les valeurs initiales des réglages restent à valider. Les versions des dépendances et les commandes seront fixées à l’initialisation du frontend.
+Pour évaluer le squelette, la migration initialise les neuf activités comme visibles et déverrouillées, avec la correction et le mode guidé désactivés. Ces valeurs de départ restent à valider pour l’usage en classe. Les critères d’acceptation des types alternatifs sont définis dans la [grille de contrôle de la 4.1](docs/references/activites/4.1-types-de-donnees.md#grille-de-contrôle-des-types). Les premiers jeux de données restent à valider.

@@ -1,0 +1,52 @@
+import { createRouter, createWebHistory } from 'vue-router'
+import { findActivity, findCourse } from '@/activities/catalogue'
+import { activityAccess } from '@/activities/settings'
+import ActivityPage from '@/pages/ActivityPage.vue'
+import CoursePage from '@/pages/CoursePage.vue'
+import InstructorPage from '@/pages/InstructorPage.vue'
+import NotFoundPage from '@/pages/NotFoundPage.vue'
+import SignInPage from '@/pages/SignInPage.vue'
+import { useAuthStore } from '@/stores/authStore'
+import { useSettingsStore } from '@/stores/settingsStore'
+
+const router = createRouter({
+  history: createWebHistory(import.meta.env.BASE_URL),
+  routes: [
+    { path: '/', redirect: { name: 'course', params: { courseId: '1' } } },
+    { path: '/cours/:courseId', name: 'course', component: CoursePage },
+    { path: '/cours/:courseId/activites/:activityId', name: 'activity', component: ActivityPage },
+    { path: '/cours/:courseId/connexion', name: 'sign-in', component: SignInPage },
+    { path: '/cours/:courseId/gestion', name: 'instructor', component: InstructorPage },
+    { path: '/introuvable', name: 'not-found', component: NotFoundPage },
+    { path: '/:pathMatch(.*)*', component: NotFoundPage },
+  ],
+  scrollBehavior: () => ({ top: 0 }),
+})
+
+router.beforeEach(async to => {
+  if (!('courseId' in to.params)) return
+
+  const course = findCourse(to.params.courseId)
+  if (!course) return { name: 'not-found' }
+  if (to.name === 'course') return
+
+  const auth = useAuthStore()
+  await auth.ready
+  const params = { courseId: course.id }
+
+  if (to.name === 'instructor' && !auth.isInstructor) return { name: 'sign-in', params }
+  if (to.name === 'sign-in' && auth.isInstructor) return { name: 'instructor', params }
+  if (to.name !== 'activity') return
+
+  const activity = findActivity(course, to.params.activityId)
+  if (!activity) return { name: 'not-found' }
+  if (auth.isInstructor) return
+
+  const settings = useSettingsStore()
+  if (!await settings.refresh()) return { name: 'course', params, query: { access: 'unavailable' } }
+
+  const access = activityAccess(settings.published?.[activity.id], false)
+  if (access !== 'open') return { name: 'course', params, query: { access } }
+})
+
+export default router

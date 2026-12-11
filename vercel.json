@@ -1,0 +1,6 @@
+{
+  "rewrites": [
+    { "source": "/cours/:path*", "destination": "/index.html" },
+    { "source": "/introuvable", "destination": "/index.html" }
+  ]
+}

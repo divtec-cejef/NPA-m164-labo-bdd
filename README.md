@@ -24,17 +24,39 @@ La phase de conception se termine sur un MLD complet. Le formateur distribue ens
 
 ## État du projet
 
-Phase de préparation du développement. Les activités 1.1, 4.1 et 4.2 sont spécifiées ; les six autres restent à détailler. Le premier déploiement privilégie les activités 4.1 et 4.2, utilisables indépendamment du reste du parcours. Ne pas confondre spécification et fonctionnalité implémentée.
+Le squelette propose la navigation des quatre cours, les neuf écrans d’activité « À venir » et la gestion des réglages par le formateur. Les exercices interactifs sont en préparation. Les activités 1.1, 4.1 et 4.2 sont spécifiées. Les activités 4.1 et 4.2 restent prioritaires, chacune étant utilisable indépendamment du reste du parcours.
 
-## Technologies envisagées
+## Technologies
 
 Vue.js (Composition API), TypeScript, Pinia, Vue Router, Vuetify, Supabase (configuration partagée et authentification du formateur), Vercel (hébergement). Les décisions techniques retenues et les points encore ouverts figurent dans `ARCHITECTURE.md`.
 
 ## Installation et démarrage
 
-Le projet frontend n'est pas encore initialisé. Les commandes d'installation, de développement, de test et de compilation seront documentées ici après initialisation, en accord avec les scripts réellement disponibles. Ne jamais publier de mot de passe ou de clé secrète dans le dépôt.
+Utiliser Node.js 22.12 ou plus récent dans la branche 22, ou Node.js 24 et versions ultérieures. Configurer Supabase et appliquer la migration des réglages en suivant les deux premières étapes ci-dessous, puis démarrer l’application.
 
-Pour la configuration Supabase locale, copier [`.env.example`](.env.example) vers `.env.local`. Renseigner l’URL du projet dans `VITE_SUPABASE_URL` et sa clé publique dans `VITE_SUPABASE_PUBLISHABLE_KEY`. Utiliser les mêmes noms de variables dans l’environnement du build Vercel.
+```sh
+npm ci
+npm run dev
+```
+
+L’application s’ouvre côté apprenti. Pour accéder au mode formateur, cliquer sur l’engrenage et se connecter avec un compte autorisé. `npm run typecheck` vérifie le typage. `npm run build` vérifie le typage et produit le dossier `dist/`.
+
+### Configurer Supabase et le compte formateur
+
+1. Pour un nouvel environnement, copier [`.env.example`](.env.example) vers `.env.local`. Renseigner l’URL du projet dans `VITE_SUPABASE_URL` et sa clé publique dans `VITE_SUPABASE_PUBLISHABLE_KEY`. Utiliser ces mêmes variables pour le build Vercel.
+2. Appliquer la [migration des réglages](supabase/migrations/202612110001_activity_settings.sql) dans le SQL Editor du projet Supabase ou via le flux de migrations de la CLI Supabase. Elle crée et initialise les neuf lignes et active leur synchronisation Realtime.
+3. Dans **Authentication → Users**, créer le compte du formateur avec un mot de passe et relever son UUID. Vérifier que le fournisseur de connexion par e-mail est activé. Accorder ensuite le rôle dans le SQL Editor en remplaçant le texte entre chevrons par l’UUID du compte.
+
+   ```sql
+   update auth.users
+   set raw_app_meta_data = coalesce(raw_app_meta_data, '{}'::jsonb)
+     || '{"labo_role":"instructor"}'::jsonb
+   where id = '<UUID du compte>'::uuid;
+   ```
+
+4. Lancer `npm run dev`, ouvrir un cours, puis cliquer sur l’engrenage et se connecter avec ce compte. Si le rôle vient d’être attribué à un compte déjà connecté, ouvrir une nouvelle session pour actualiser ses droits.
+
+Conserver les mots de passe dans Supabase Auth et utiliser uniquement la clé publique dans le frontend.
 
 ## Documentation
 
