@@ -6,19 +6,20 @@ type GuideTarget = 'model' | 'form' | 'records' | 'assessment'
 export interface GuidedField {
   id: string
   part: 'structure' | 'type' | 'row'
+  previewType?: DataType
 }
 
 export type GuidedExample =
-  | { kind: 'field', table: TableName, name: string, key?: 'PK', type?: DataType }
   | { kind: 'values', cases: { type: DataType, input: string }[] }
   | { kind: 'record' }
   | { kind: 'keys', matching: boolean }
 
 export interface GuidedFrame {
   text: string
-  attention?: string
+  note?: { title: 'Attention' | 'Astuce' | 'À retenir', text: string }
+  assignments?: { name: string, label: string, type: DataType }[]
   target?: GuideTarget
-  task?: 'trainerKey' | 'trainerNames' | 'trainerAge' | 'trainerForm'
+  task?: 'trainerKey' | 'trainerFields' | 'trainerForm'
   table?: TableName
   field?: GuidedField
   example?: GuidedExample
@@ -43,13 +44,11 @@ export const guidedSteps: GuidedStep[] = [
       },
       {
         text: 'Il manque le type. Sur la ligne pk_dresseur, PK indique que le champ est la clé primaire. On indique son type à droite du nom du champ. Ici, la clé est un entier, INTEGER.',
-        table: 'Dresseur', target: 'model', field: { id: 'Dresseur.pk_dresseur', part: 'structure' },
-        example: { kind: 'field', table: 'Dresseur', name: 'pk_dresseur', key: 'PK', type: integer },
+        table: 'Dresseur', target: 'model', field: { id: 'Dresseur.pk_dresseur', part: 'structure', previewType: integer },
       },
       {
         text: 'Dans la même colonne, le champ nom peut prendre le type VARCHAR(30). Il accepte un texte de longueur variable, jusqu’à 30 caractères.',
-        table: 'Dresseur', target: 'model', field: { id: 'Dresseur.nom', part: 'type' },
-        example: { kind: 'field', table: 'Dresseur', name: 'nom', type: shortText },
+        table: 'Dresseur', target: 'model', field: { id: 'Dresseur.nom', part: 'type', previewType: shortText },
       },
     ],
   },
@@ -57,20 +56,17 @@ export const guidedSteps: GuidedStep[] = [
     title: 'Construire la table Dresseur',
     frames: [
       {
-        text: 'À toi de construire la table Dresseur. Choisis maintenant les types de la clé, du nom, du prénom et de l’âge dans le MLD ou le panneau Configuration.',
-        table: 'Dresseur', target: 'model',
-      },
-      {
-        text: 'Clique sur pk_dresseur dans le MLD et choisis un type entier. La base de données générera la valeur de cette clé à chaque nouvel enregistrement.',
+        text: 'À toi de construire la table Dresseur. Clique sur pk_dresseur dans le MLD et choisis un type entier. La base de données générera la valeur de cette clé à chaque nouvel enregistrement.',
         table: 'Dresseur', target: 'model', task: 'trainerKey', field: { id: 'Dresseur.pk_dresseur', part: 'type' },
       },
       {
-        text: 'Pour le deuxième champ, nom, utilise cette fois le panneau Configuration. Choisis un type de texte variable et une longueur, puis fais de même pour prenom. Les deux éditeurs, le champ dans le MLD et le panneau Configuration, modifient les mêmes types.',
-        table: 'Dresseur', target: 'model', task: 'trainerNames', field: { id: 'Dresseur.nom', part: 'type' },
-      },
-      {
-        text: 'Choisis un type entier pour age dans l’éditeur de ton choix. Un âge comme 17 peut servir à comparer des valeurs ou à calculer une moyenne.',
-        table: 'Dresseur', target: 'model', task: 'trainerAge', field: { id: 'Dresseur.age', part: 'type' },
+        text: 'Utilise le panneau Configuration pour attribuer les types suivants aux trois champs. Un âge comme 17 peut servir à comparer des valeurs ou à calculer une moyenne.',
+        table: 'Dresseur', target: 'model', task: 'trainerFields',
+        assignments: [
+          { name: 'nom', label: 'Nom', type: shortText },
+          { name: 'prenom', label: 'Prénom', type: shortText },
+          { name: 'age', label: 'Âge', type: integer },
+        ],
       },
       {
         text: 'Essaie le formulaire de l’application. Saisis une valeur ou clique sur Enregistrer pour poursuivre. Pour observer un refus, essaie par exemple de saisir « dix-sept » dans le champ Âge.',
@@ -101,14 +97,15 @@ export const guidedSteps: GuidedStep[] = [
     frames: [
       {
         text: 'Dans la table Espece, 00025 désigne un Pokémon dans le Pokédex. Avec un entier, la base garde 25. Si les zéros font partie du code à afficher, un type textuel garde 00025.',
-        attention: 'Pour calculer avec des valeurs entières, préfère un type entier comme INTEGER. Pour conserver un code tel qu’il a été saisi, choisis un type textuel.',
+        note: { title: 'Attention', text: 'Pour calculer avec des valeurs entières, préfère un type entier comme INTEGER. Pour conserver un code tel qu’il a été saisi, choisis un type textuel.' },
         table: 'Espece', target: 'model', field: { id: 'Espece.numero', part: 'row' },
         example: { kind: 'values', cases: [
           { type: integer, input: '00025' }, { type: { name: 'VARCHAR', length: 10 }, input: '00025' },
         ] },
       },
       {
-        text: 'Un code peut aussi évoluer. Si un numéro de facture devient FAC-2028-00001, un type textuel assez long peut encore l’enregistrer. Demande-toi si la valeur sert à calculer une quantité ou à reconnaître quelque chose.',
+        text: 'Un numéro de facture peut évoluer de 00001 à FAC-2028-00001. Un VARCHAR assez long peut accueillir les deux formats.',
+        note: { title: 'Astuce', text: 'Si la valeur est un code et qu’elle ne sert à aucun calcul, préfère VARCHAR. Tu pourras accueillir des lettres ou des tirets plus tard sans changer le type.' },
         example: { kind: 'values', cases: [
           { type: integer, input: 'FAC-2028-00001' }, { type: { name: 'VARCHAR', length: 15 }, input: 'FAC-2028-00001' },
         ] },
@@ -143,15 +140,13 @@ export const guidedSteps: GuidedStep[] = [
     title: 'Relier deux tables',
     frames: [
       {
-        text: 'Dans Individu, le champ fk_dresseur renvoie à la clé primaire de Dresseur. Que se passe-t-il si les deux champs ont des types différents ?',
+        text: 'Dans Individu, fk_dresseur renvoie à la clé primaire de Dresseur. Dans ce modèle, deux clés de types différents ne permettent pas de relier les lignes. Donne le même type à la clé étrangère et à la clé primaire.',
         table: 'Individu', target: 'model', field: { id: 'Individu.fk_dresseur', part: 'structure' },
-      },
-      {
-        text: 'Dans ce modèle, les deux champs de la relation doivent avoir le même type entier. Voici d’abord une paire incompatible.',
         example: { kind: 'keys', matching: false },
       },
       {
-        text: 'En choisissant le même type pour les deux clés, la référence devient compatible. Le formulaire d’Individu permet alors de choisir un dresseur existant.',
+        text: 'Les deux clés ont maintenant le même type. Le formulaire d’Individu permet de choisir un dresseur existant.',
+        note: { title: 'À retenir', text: 'Dans cet exercice, INTEGER est un choix simple pour les clés primaires techniques. Reprends le même type pour les clés étrangères qui y font référence.' },
         table: 'Individu', target: 'form', field: { id: 'Individu.fk_dresseur', part: 'type' },
         example: { kind: 'keys', matching: true },
       },

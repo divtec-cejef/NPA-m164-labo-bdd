@@ -14,27 +14,21 @@
         Étape {{ index + 1 }}
       </li>
     </ol>
-    <v-progress-linear
-      class="guided-progress" :model-value="stepProgress" color="primary" height="4" rounded
-      aria-label="Progression dans l’étape"
-    />
     <h2 id="guided-heading" aria-live="polite">{{ store.guidedStep.title }}</h2>
     <p aria-live="polite">{{ store.guidedFrame.text }}</p>
 
-    <v-alert v-if="store.guidedFrame.attention" class="mt-3" type="warning" variant="tonal" density="compact" title="Attention">
-      <strong>{{ store.guidedFrame.attention }}</strong>
-    </v-alert>
+    <ul v-if="store.guidedFrame.assignments" class="guided-assignments">
+      <li v-for="assignment in store.guidedFrame.assignments" :key="assignment.name">
+        <strong>{{ assignment.label }}</strong> · <code>{{ formatType(assignment.type) }}</code>
+      </li>
+    </ul>
 
-    <figure v-if="example?.kind === 'field'" class="example-card field-example">
-      <figcaption>Exemple dans le MLD · {{ example.table }}</figcaption>
-      <div class="example-field" :class="{ 'show-type': example.type }">
-        <span v-if="example.key" class="example-key">{{ example.key }}</span>
-        <strong>{{ example.name }}</strong>
-        <code v-if="example.type">{{ formatType(example.type) }}</code>
-      </div>
-    </figure>
+    <aside v-if="store.guidedFrame.note" class="guided-note" :aria-label="store.guidedFrame.note.title">
+      <strong>{{ store.guidedFrame.note.title }}</strong>
+      <p>{{ store.guidedFrame.note.text }}</p>
+    </aside>
 
-    <figure v-else-if="example?.kind === 'record'" class="example-card">
+    <figure v-if="example?.kind === 'record'" class="example-card">
       <figcaption>Une ligne de la table Dresseur</figcaption>
       <v-table density="compact">
         <thead><tr><th v-for="column in trainerColumns" :key="column" scope="col">{{ column }}</th></tr></thead>
@@ -94,7 +88,6 @@ const example = computed(() => store.guidedFrame.example)
 const trainerRecord = initialRecords().Dresseur[0]
 const trainerColumns = pokemonModel.Dresseur.map(field => field.name)
 const atStart = computed(() => store.work.guided.step === 0 && store.work.guided.frame === 0)
-const stepProgress = computed(() => (store.work.guided.frame + 1) / store.guidedStep.frames.length * 100)
 
 const results = computed(() => example.value?.kind === 'values' ? example.value.cases.map(item => ({
   ...item, ...parseInput(item.type, item.input),
@@ -129,14 +122,17 @@ const results = computed(() => example.value?.kind === 'values' ? example.value.
   text-decoration: underline;
   text-underline-offset: 3px;
 }
-.guided-progress { margin-bottom: 10px; }
-.guided-requirement {
+.guided-assignments { margin: 8px 0 0 20px; font-size: .9rem; }
+.guided-note, .guided-requirement {
   margin-top: 10px;
-  padding: 7px 9px;
-  border-left: 3px solid #997021;
-  background: #fff7e3;
-  color: #64450e;
+  padding: 8px 12px;
+  border: 1px solid #dca1b9;
+  border-inline-start: 4px solid #9c2d60;
+  border-radius: 6px;
+  background: #fcecf2;
+  color: #541632;
 }
+.guided-note { font-size: .9rem; }
 .example-card {
   margin-top: 12px;
   padding: 10px 12px;
@@ -147,21 +143,7 @@ const results = computed(() => example.value?.kind === 'values' ? example.value.
 }
 .example-card figcaption, .example-results caption { text-align: start; color: var(--labo-muted); font-weight: 650; }
 .example-results tbody td { padding-block: 4px; }
-.example-field, .key-pair { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
-.example-field {
-  width: min(100%, 320px);
-  padding: 8px;
-  border: 1px solid var(--labo-line);
-  border-radius: 6px;
-}
-.example-field:not(.show-type) > *, .example-field.show-type code {
-  padding: 2px 5px;
-  border-radius: 4px;
-  color: var(--labo-accent);
-  background: var(--labo-tint);
-}
-.example-field code { margin-inline-start: auto; }
-.example-key { font-size: .77rem; }
+.key-pair { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
 .key-pair > div { display: grid; gap: 3px; padding: 6px 9px; border: 1px solid var(--labo-line); border-radius: 5px; }
 .example-output { flex-basis: 100%; font-weight: 600; margin-top: 4px; }
 .accepted { color: #206649; }

@@ -69,7 +69,7 @@
             <div
               v-for="field in activeFields" :key="fieldId(activeTable, field)" class="config-field"
               :class="{ 'guide-field': guideFrame?.field?.id === fieldId(activeTable, field) ||
-                (guideFrame?.task === 'trainerNames' && activeTable === 'Dresseur' && field.name === 'prenom') }"
+                (guideFrame?.table === activeTable && guideFrame.assignments?.some(assignment => assignment.name === field.name)) }"
             >
               <strong>{{ field.name }}</strong><small v-if="field.key">{{ field.key }}</small>
               <DataTypePicker

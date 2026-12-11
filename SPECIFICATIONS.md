@@ -62,7 +62,7 @@ Accès direct au simulateur, sans étapes imposées. L'utilisateur manipule le m
 
 ### Découverte guidée
 
-Même simulateur et mêmes données, enrichis d'un scénario pas à pas : question, manipulation, observation, révélation progressive et explication. Prévoir précédent, suivant, indication de progression et possibilité de recommencer. Les actions exigées par une étape sont définies dans sa spécification ; ne pas imposer une évaluation automatique des réponses libres. Une étape ne doit pas révéler une notion ou une solution avant le moment prévu. En 4.1, des repères indiquent les étapes et une barre indique la progression dans l’étape active. Le bouton Suivant fait défiler les explications et attend les manipulations demandées dans la table Dresseur. Le tutoriel se termine après la validation d’une table.
+Même simulateur et mêmes données, enrichis d'un scénario pas à pas : question, manipulation, observation, révélation progressive et explication. Prévoir précédent, suivant, indication de progression et possibilité de recommencer. Les actions exigées par une étape sont définies dans sa spécification ; ne pas imposer une évaluation automatique des réponses libres. Une étape ne doit pas révéler une notion ou une solution avant le moment prévu. En 4.1, des repères textuels indiquent les étapes et distinguent l’étape active. Le bouton Suivant fait défiler les explications et attend les manipulations demandées dans la table Dresseur. Le tutoriel se termine après la validation d’une table.
 
 ### Disponibilité et mode initial
 

@@ -31,13 +31,11 @@ export const useTypesActivityStore = defineStore('types-activity', () => {
         const key = types['Dresseur.pk_dresseur']
         return key && isIntegerType(key.name) ? '' : 'Choisis un type entier pour pk_dresseur dans la table Dresseur.'
       }
-      case 'trainerNames': {
+      case 'trainerFields': {
         const names = [types['Dresseur.nom'], types['Dresseur.prenom']]
-        return names.every(type => type?.name === 'VARCHAR' && !typeParametersError(type))
-          ? ''
-          : 'Choisis VARCHAR et indique une longueur valide pour nom et prenom.'
-      }
-      case 'trainerAge': {
+        if (!names.every(type => type?.name === 'VARCHAR' && !typeParametersError(type))) {
+          return 'Choisis VARCHAR et indique une longueur valide pour nom et prenom.'
+        }
         const age = types['Dresseur.age']
         return age && isIntegerType(age.name) ? '' : 'Choisis un type entier pour age dans la table Dresseur.'
       }

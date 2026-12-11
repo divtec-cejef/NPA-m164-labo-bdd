@@ -22,7 +22,7 @@
             </small>
           </header>
           <ul class="model-fields">
-            <li v-for="{ field, id, type, feedback } in tableFields[table]" :key="id">
+            <li v-for="{ field, id, type, feedback, previewType } in tableFields[table]" :key="id">
               <div v-if="readOnly" class="model-field">
                 <span v-if="field.key" class="field-key">{{ field.key }}</span>
                 <span class="field-name">{{ field.name }}</span>
@@ -40,12 +40,14 @@
                           'guided-structure': guidedField?.id === id && guidedField.part === 'structure',
                           'guided-type': guidedField?.id === id && guidedField.part === 'type',
                         }"
-                        :aria-label="`${id}, ${field.key ? field.key + ', ' : ''}${type ? formatType(type) : 'sans type'}${feedback ? ', ' + feedbackStates[feedback.level].label : ''}`"
+                        :aria-label="`${id}, ${field.key ? field.key + ', ' : ''}${previewType ? 'exemple de type ' + formatType(previewType) : type ? formatType(type) : 'sans type'}${feedback ? ', ' + feedbackStates[feedback.level].label : ''}`"
                         @click="emit('select-field', table, field)"
                       >
                         <span v-if="field.key" class="field-key">{{ field.key }}</span>
                         <span class="field-name">{{ field.name }}</span>
-                        <code>{{ formatType(type) }}</code>
+                        <code :class="{ 'guided-preview-type': previewType }" :title="previewType ? 'Exemple temporaire du tutoriel' : undefined">
+                          {{ formatType(previewType ?? type) }}
+                        </code>
                         <v-icon
                           v-if="feedback" class="feedback-icon" :class="feedback.level"
                           :icon="feedbackStates[feedback.level].icon" size="15" aria-hidden="true"
@@ -142,7 +144,8 @@ const tableFields = computed(() => Object.fromEntries(tableNames.map(table => [
     const feedback = matchingError
       ? { level: 'blocked' as const, message: matchingError }
       : props.assessments?.[table]?.[field.name]
-    return { field, id, type: props.types[id], feedback }
+    const previewType = props.guidedField?.id === id ? props.guidedField.previewType : undefined
+    return { field, id, type: props.types[id], feedback, previewType }
   }),
 ])))
 
@@ -354,11 +357,13 @@ button.model-field:hover,
 }
 .guided-structure .field-key,
 .guided-structure .field-name,
-.guided-type code {
+.guided-type code,
+.model-field .guided-preview-type {
   border-radius: 3px;
   color: #07535b;
   background: #c4e9e9;
 }
+.guided-preview-type { text-decoration: underline dotted; }
 .model-field .feedback-icon { grid-column: 4; }
 .feedback-icon.adapted, .popover-feedback.adapted { color: #206649; }
 .feedback-icon.warning, .popover-feedback.warning { color: #7b5110; }
