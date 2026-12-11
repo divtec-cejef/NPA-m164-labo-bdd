@@ -103,6 +103,7 @@ import { formatType, typeParametersError } from '@/domain/dataTypes'
 import type { DataType } from '@/domain/dataTypes'
 import { fieldId, pokemonModel, primaryField, relationships, tableNames } from '@/domain/pokemonModel'
 import type { ModelField, TableName } from '@/domain/pokemonModel'
+import { foreignKeyTypeError } from '@/domain/records'
 import type { ModelTypes } from '@/domain/records'
 import DataTypePicker from './DataTypePicker.vue'
 
@@ -137,7 +138,11 @@ const tableFields = computed(() => Object.fromEntries(tableNames.map(table => [
   table,
   pokemonModel[table].map(field => {
     const id = fieldId(table, field)
-    return { field, id, type: props.types[id], feedback: props.assessments?.[table]?.[field.name] }
+    const matchingError = foreignKeyTypeError(table, field, props.types)
+    const feedback = matchingError
+      ? { level: 'blocked' as const, message: matchingError }
+      : props.assessments?.[table]?.[field.name]
+    return { field, id, type: props.types[id], feedback }
   }),
 ])))
 

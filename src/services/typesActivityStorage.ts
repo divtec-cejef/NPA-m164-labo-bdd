@@ -48,8 +48,9 @@ function readGuidedProgress (guided: unknown): TypesWork['guided'] | undefined {
   const frame = guided.frame === undefined && typeof guided.revealed === 'boolean'
     ? Math.min(Number(guided.revealed), step.frames.length - 1)
     : guided.frame
-  // Les étapes sur la longueur et les codes comportaient auparavant trois vues.
-  const compatibleCount = guided.step === 2 || guided.step === 3 ? Math.max(3, step.frames.length) : step.frames.length
+  // Ces trois étapes ont été raccourcies. Les anciennes vues restent restaurables.
+  const previousFrameCounts: Partial<Record<number, number>> = { 2: 3, 3: 3, 4: 4 }
+  const compatibleCount = Math.max(previousFrameCounts[guided.step] ?? 0, step.frames.length)
   if (typeof frame !== 'number' || !Number.isInteger(frame) || frame < 0 || frame >= compatibleCount) return
   return { step: guided.step, frame: Math.min(frame, step.frames.length - 1), formInteracted: guided.formInteracted, finished: guided.finished }
 }

@@ -21,6 +21,10 @@
     <h2 id="guided-heading" aria-live="polite">{{ store.guidedStep.title }}</h2>
     <p aria-live="polite">{{ store.guidedFrame.text }}</p>
 
+    <v-alert v-if="store.guidedFrame.attention" class="mt-3" type="warning" variant="tonal" density="compact" title="Attention">
+      <strong>{{ store.guidedFrame.attention }}</strong>
+    </v-alert>
+
     <figure v-if="example?.kind === 'field'" class="example-card field-example">
       <figcaption>Exemple dans le MLD · {{ example.table }}</figcaption>
       <div class="example-field" :class="{ 'show-type': example.type }">

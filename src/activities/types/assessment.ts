@@ -1,8 +1,8 @@
 import { isIntegerType, typeParametersError, valueError } from '@/domain/dataTypes'
 import type { DataType } from '@/domain/dataTypes'
-import { fieldId, pokemonModel, primaryField, relationships } from '@/domain/pokemonModel'
+import { fieldId, pokemonModel, relationships } from '@/domain/pokemonModel'
 import type { ModelField, TableName } from '@/domain/pokemonModel'
-import { keyTypesMatch } from '@/domain/records'
+import { foreignKeyTypeError } from '@/domain/records'
 import type { ModelTypes } from '@/domain/records'
 import { initialRecords } from './scenario'
 
@@ -46,13 +46,8 @@ function checkField (table: TableName, field: ModelField, types: ModelTypes): Fe
     if (scenario[table].some(record => valueError(type, record.values[field.name]))) {
       return block('Le type ne couvre pas les identifiants du scénario.')
     }
-    if (field.reference) {
-      const primary = primaryField(field.reference)!
-      const target = types[fieldId(field.reference, primary)]
-      if (!keyTypesMatch(type, target)) {
-        return block(`Vérifie que cette clé et ${field.reference}.${primary.name} ont le même type entier.`)
-      }
-    }
+    const matchingError = foreignKeyTypeError(table, field, types)
+    if (matchingError) return block(matchingError)
     return type.name === 'INTEGER' || type.name === 'SMALLINT'
       ? adapted
       : warn(type.name === 'BIGINT' ? 'La capacité est largement supérieure aux besoins du scénario.' : 'La capacité convient au scénario, avec une faible marge de croissance.')

@@ -17,9 +17,15 @@ export interface FieldInput {
 }
 export type RecordInput = Record<string, FieldInput>
 
-export function keyTypesMatch (type?: DataType, target?: DataType) {
-  return Boolean(type && target && !typeParametersError(type) && !typeParametersError(target)
-    && formatType(type) === formatType(target))
+export function foreignKeyTypeError (table: TableName, field: ModelField, types: ModelTypes) {
+  if (!field.reference) return ''
+  const primary = primaryField(field.reference)!
+  const chosen = types[fieldId(table, field)]
+  const target = types[fieldId(field.reference, primary)]
+  if (typeParametersError(chosen) || typeParametersError(target)) return ''
+  return formatType(chosen) === formatType(target)
+    ? ''
+    : `Vérifie que cette clé et ${field.reference}.${primary.name} ont le même type.`
 }
 
 export function sameValue (first: CellValue, second: CellValue) {
@@ -47,11 +53,8 @@ function fieldValueError (
     if (error) return error
   }
   if (field.reference && value !== null) {
-    const primary = primaryField(field.reference)!
-    const target = types[fieldId(field.reference, primary)]
-    if (chosen && target && !typeParametersError(chosen) && !typeParametersError(target) && !keyTypesMatch(chosen, target)) {
-      return `Le type diffère de ${field.reference}.${primary.name}.`
-    }
+    const matchingError = foreignKeyTypeError(table, field, types)
+    if (matchingError) return matchingError
     if (!referenceOptions(records, field.reference).some(option => sameValue(option.value, value))) {
       return `La clé n’existe pas dans ${field.reference}.`
     }
@@ -100,9 +103,6 @@ export function buildRecord (
         const match = referenceOptions(records, field.reference).find(option => option.key === entry.raw)
         if (!match) error = 'Choisis un enregistrement existant.'
         else value = match.value
-        if (!keyTypesMatch(type, types[fieldId(field.reference, primaryField(field.reference)!)])) {
-          error ||= `Configure un type compatible pour la clé de ${field.reference}.`
-        }
       }
     } else if (entry && !entry.isNull) {
       const parsed = parseInput(type, entry.raw)

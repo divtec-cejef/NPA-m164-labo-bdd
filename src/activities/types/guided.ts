@@ -16,6 +16,7 @@ export type GuidedExample =
 
 export interface GuidedFrame {
   text: string
+  attention?: string
   target?: GuideTarget
   task?: 'trainerKey' | 'trainerNames' | 'trainerAge' | 'trainerForm'
   table?: TableName
@@ -41,12 +42,12 @@ export const guidedSteps: GuidedStep[] = [
         table: 'Dresseur', target: 'model',
       },
       {
-        text: 'Lis la première ligne de Dresseur. Le nom pk_dresseur désigne le champ. Le sigle PK indique son rôle de clé primaire, qui identifie chaque enregistrement de la table.',
+        text: 'Il manque le type. Sur la ligne pk_dresseur, PK indique que le champ est la clé primaire. On indique son type à droite du nom du champ. Ici, la clé est un entier, INTEGER.',
         table: 'Dresseur', target: 'model', field: { id: 'Dresseur.pk_dresseur', part: 'structure' },
-        example: { kind: 'field', table: 'Dresseur', name: 'pk_dresseur', key: 'PK' },
+        example: { kind: 'field', table: 'Dresseur', name: 'pk_dresseur', key: 'PK', type: integer },
       },
       {
-        text: 'Le type s’affiche à droite du nom du champ, à la place du tiret. Dans cet exemple, VARCHAR(30) accepte un texte allant jusqu’à 30 caractères.',
+        text: 'Dans la même colonne, le champ nom peut prendre le type VARCHAR(30). Il accepte un texte de longueur variable, jusqu’à 30 caractères.',
         table: 'Dresseur', target: 'model', field: { id: 'Dresseur.nom', part: 'type' },
         example: { kind: 'field', table: 'Dresseur', name: 'nom', type: shortText },
       },
@@ -56,7 +57,7 @@ export const guidedSteps: GuidedStep[] = [
     title: 'Construire la table Dresseur',
     frames: [
       {
-        text: 'Prépare la table Dresseur pour son formulaire. Observe la clé, le nom, le prénom et l’âge.',
+        text: 'À toi de construire la table Dresseur. Choisis maintenant les types de la clé, du nom, du prénom et de l’âge dans le MLD ou le panneau Configuration.',
         table: 'Dresseur', target: 'model',
       },
       {
@@ -86,10 +87,7 @@ export const guidedSteps: GuidedStep[] = [
     title: 'Comparer les longueurs de texte',
     frames: [
       {
-        text: 'Un code de pays comme CH comporte deux lettres. Un nom de famille comme Morel ou Ben Amar peut avoir une longueur différente. Le premier a une taille fixe, le second une taille variable.',
-      },
-      {
-        text: 'CHAR(2) convient au code de deux lettres. VARCHAR(20) accepte les deux noms et fixe une limite de 20 caractères, espaces compris.',
+        text: 'CHAR(2) convient à un code de pays à deux lettres comme CH. VARCHAR(20) accepte des noms de longueurs différentes, comme Morel et Ben Amar, jusqu’à 20 caractères, espaces compris.',
         example: { kind: 'values', cases: [
           { type: { name: 'CHAR', length: 2 }, input: 'CH' },
           { type: { name: 'VARCHAR', length: 20 }, input: 'Morel' },
@@ -103,6 +101,7 @@ export const guidedSteps: GuidedStep[] = [
     frames: [
       {
         text: 'Dans la table Espece, 00025 désigne un Pokémon dans le Pokédex. Avec un entier, la base garde 25. Si les zéros font partie du code à afficher, un type textuel garde 00025.',
+        attention: 'Pour calculer avec des valeurs entières, préfère un type entier comme INTEGER. Pour conserver un code tel qu’il a été saisi, choisis un type textuel.',
         table: 'Espece', target: 'model', field: { id: 'Espece.numero', part: 'row' },
         example: { kind: 'values', cases: [
           { type: integer, input: '00025' }, { type: { name: 'VARCHAR', length: 10 }, input: '00025' },
@@ -119,10 +118,6 @@ export const guidedSteps: GuidedStep[] = [
   {
     title: 'Choisir la capacité utile',
     frames: [
-      {
-        text: 'Un poids peut comporter des décimales. Dans NUMERIC(5,2), combien de chiffres restent disponibles avant la virgule ?',
-        table: 'Individu', target: 'model', field: { id: 'Individu.poids', part: 'row' },
-      },
       {
         text: 'NUMERIC(5,2) réserve cinq chiffres au total, dont deux après la virgule. Avec trois chiffres avant la virgule, 999,99 tient dans le champ et 1000 dépasse sa capacité.',
         table: 'Individu', target: 'model', field: { id: 'Individu.poids', part: 'type' },
