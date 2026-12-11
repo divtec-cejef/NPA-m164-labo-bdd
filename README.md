@@ -34,6 +34,8 @@ Vue.js (Composition API), TypeScript, Pinia, Vue Router, Vuetify, Supabase (conf
 
 Le projet frontend n'est pas encore initialisé. Les commandes d'installation, de développement, de test et de compilation seront documentées ici après initialisation, en accord avec les scripts réellement disponibles. Ne jamais publier de mot de passe ou de clé secrète dans le dépôt.
 
+Pour la configuration Supabase locale, copier [`.env.example`](.env.example) vers `.env.local`. Renseigner l’URL du projet dans `VITE_SUPABASE_URL` et sa clé publique dans `VITE_SUPABASE_PUBLISHABLE_KEY`. Utiliser les mêmes noms de variables dans l’environnement du build Vercel.
+
 ## Documentation
 
 | Document                               | Rôle |
