@@ -125,6 +125,7 @@ a {
 
 .nav-course > a {
   flex: 1;
+  min-width: 0;
   display: flex;
   align-items: center;
   gap: 10px;
@@ -179,10 +180,10 @@ a.nav-activity:hover {
 
 .course-tabs {
   display: flex;
+  flex-wrap: wrap;
   gap: 10px;
   padding: 20px clamp(18px, 3.1vw, 46px);
   border-bottom: 1px solid var(--labo-line);
-  overflow-x: auto;
 }
 
 .course-tabs a {
@@ -190,7 +191,6 @@ a.nav-activity:hover {
   align-items: center;
   justify-content: center;
   gap: 9px;
-  min-width: 115px;
   padding: 10px 16px;
   border: 1px solid var(--labo-line);
   border-radius: 9px;
@@ -198,7 +198,7 @@ a.nav-activity:hover {
   font-size: .9rem;
   font-weight: 650;
   text-decoration: none;
-  white-space: nowrap;
+  text-align: center;
 }
 
 .course-tabs a:hover {
@@ -499,8 +499,12 @@ a.activity-card:hover {
     order: 1;
   }
 
+  .course-tabs {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
   .course-tabs a {
-    min-width: auto;
     padding-inline: 11px;
   }
 

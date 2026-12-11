@@ -8,11 +8,11 @@
             @click="openCourses.add(course.id); emit('navigate')"
           >
             <v-icon icon="mdi-book-open-page-variant-outline" size="21" />
-            Cours {{ course.id }}
+            {{ course.title }}
           </RouterLink>
           <button
             type="button"
-            :aria-label="`Activités du cours ${course.id}`"
+            :aria-label="`Activités de « ${course.title} »`"
             :aria-expanded="openCourses.has(course.id)"
             :aria-controls="`course-nav-${course.id}`"
             @click="toggleCourse(course.id)"

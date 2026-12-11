@@ -53,7 +53,7 @@
             :aria-current="item.id === course.id ? 'true' : undefined"
           >
             <v-icon icon="mdi-book-open-page-variant-outline" size="20" />
-            Cours {{ item.id }}
+            {{ item.title }}
           </RouterLink>
         </nav>
         <div class="page-body">

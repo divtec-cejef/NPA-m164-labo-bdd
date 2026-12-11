@@ -34,7 +34,7 @@ Deux usages : apprenti anonyme et formateur authentifié. Aucun compte, profil, 
 
 En-tête : icône de base de données, titre « Labo base de données — Module 164 », sous-titre « Apprendre les bases de données pas à pas ». Indication « Mode formateur actif » uniquement lorsqu'il est actif ; accès aux réglages par une icône d'engrenage. Pas de cloche, profil apprenti, bouton d'aide global ni menu de profil superflu.
 
-Navigation latérale simple, de type GitBook : quatre cours et leurs activités en sous-entrées dépliables. Pas de sections Accueil/Ressources ajoutées sans besoin. La zone centrale propose les onglets Cours 1 à 4, avec le cours actif identifié ; éviter un second bloc répétant ce choix. L'activité active est clairement identifiable. Prévoir un accès direct à une activité autorisée ; respecter visibilité et verrouillage même via une URL directe.
+La navigation latérale présente les quatre cours par leur titre, avec leurs activités en sous-entrées dépliables. Les onglets au-dessus de la zone centrale reprennent ces mêmes titres et indiquent le cours actif. L’activité active est clairement identifiable. La visibilité et le verrouillage s’appliquent aussi lors de l’accès par lien direct.
 
 L'espace de travail présente le titre, les consignes utiles, le simulateur et les commandes pertinentes. Les maquettes ne figent pas les dimensions ; privilégier la lisibilité sur ordinateur et au projecteur. Les états et erreurs ne reposent pas uniquement sur la couleur.
 
