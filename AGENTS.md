@@ -20,14 +20,13 @@ Avant toute intervention, prendre connaissance des documents pertinents pour la 
 | `SPECIFICATIONS.md` | Spécifications fonctionnelles et comportements attendus |
 | `ARCHITECTURE.md` | Architecture et décisions techniques |
 | `CONVENTIONS.md` | Conventions de programmation et pratiques de développement |
-| `ROADMAP.md` | Planification, priorités et avancement du développement |
 | `AGENTS.md` | Instructions et règles de travail de l'agent |
 
 ### Documentation complémentaire
 
 | Dossier | Contenu |
 |---|---|
-| `docs/activites/` | Spécifications détaillées de chaque activité pédagogique |
+| `docs/references/activites/` | Spécifications détaillées de chaque activité pédagogique |
 | `docs/references/cours/` | Programme, supports de cours et exercices existants |
 | `docs/references/conventions/` | Conventions de modélisation, types de données et contraintes |
 | `docs/references/modeles/` | MCD, MLD, corrigés et modèle Pokémon de référence |
@@ -278,7 +277,6 @@ Lorsqu'une décision validée modifie le fonctionnement du projet :
 - Actualiser l'architecture si une décision technique évolue.
 - Actualiser les conventions si une nouvelle règle est validée.
 - Actualiser le README si les instructions d'installation ou d'utilisation changent.
-- Actualiser la roadmap pour refléter l'avancement réel.
 
 Ne pas modifier les documents de référence pédagogiques originaux.
 
@@ -286,13 +284,13 @@ Ne pas réécrire les spécifications simplement pour les faire correspondre à 
 
 Les modifications fonctionnelles et pédagogiques importantes doivent être validées par l'utilisateur.
 
-## 11. Gestion de la roadmap
+## 11. Suivi des lots
 
-Consulter `ROADMAP.md` pour connaître les priorités et l'état d'avancement du projet.
+L'utilisateur choisit les lots et leur ordre. Un lot démarre uniquement sur sa demande.
 
 - Respecter l'ordre des priorités défini.
 - Travailler uniquement sur la tâche ou le lot demandé.
-- Actualiser l'avancement après chaque intervention.
+- Indiquer l'avancement dans le compte rendu après chaque intervention.
 - Distinguer les fonctionnalités implémentées, testées et validées.
 - Identifier les éventuelles tâches bloquées.
 - Proposer les tâches supplémentaires découvertes sans les développer automatiquement.
@@ -345,7 +343,7 @@ Signaler les décisions importantes prises, les limitations, les hypothèses, le
 
 ### Documentation et avancement
 
-Indiquer les documents actualisés et l'état d'avancement de la tâche dans la roadmap.
+Indiquer les documents actualisés et l'état d'avancement du lot demandé.
 
 ### Améliorations proposées hors périmètre
 

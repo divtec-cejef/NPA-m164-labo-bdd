@@ -6,8 +6,8 @@ Ce document définit le modèle pédagogique de référence du projet `NPA-m164-
 
 ### Sources et adaptations validées
 
-- `corrige-1.1-mcd.webp` : MCD original.
-- `corrige-1.4-mld.webp` : MLD original avec types et contraintes.
+- [MCD_pokemon.png](MCD_pokemon.png) représente le MCD disponible dans le dépôt.
+- [MLD_pokemon.png](MLD_pokemon.png) représente l’ancienne capture du MLD avec types et contraintes.
 - `../conventions/conventions-complementaires.md` : règles prioritaires en cas de divergence avec les conventions originales.
 
 Le modèle ci-dessous reprend les noms exacts des tables et des champs du corrigé MLD, avec les adaptations suivantes :
@@ -19,7 +19,7 @@ Le modèle ci-dessous reprend les noms exacts des tables et des champs du corrig
 
 Le champ `Dresseur.prenom` est partiellement tronqué sur la capture du corrigé 1.4. Le type `VARCHAR(50)` est retenu conformément à la transcription discutée précédemment, à vérifier sur le fichier UMLet original si disponible.
 
-Ne pas ajouter de champ, de relation ou de contrainte métier non spécifié. Les images originales restent des références visuelles ; les adaptations validées ci-dessus prévalent sur leur contenu.
+Ne pas ajouter de champ, de relation ou de contrainte métier non spécifié. Les images restent des références visuelles. Les adaptations validées ci-dessus prévalent sur leur contenu. Le MLD du Labo emploie `NUMERIC` selon la convention de l’école. La capture emploie `DECIMAL`, un synonyme de `NUMERIC` dans MySQL.
 
 ## 2. Modèle conceptuel de données (MCD)
 
@@ -81,7 +81,7 @@ Le nom et le prénom sont obligatoires ; leur combinaison est unique. Ils ne son
 | `nom` | `VARCHAR(20)` | — | — |
 | `sexe` | `CHAR(1)` | — | — |
 | `taille` | `INTEGER` | — | — |
-| `poids` | `DECIMAL(5,2)` | — | — |
+| `poids` | `NUMERIC(5,2)` | — | — |
 | `niveau` | `INTEGER` | — | — |
 | `pv` | `INTEGER` | — | — |
 
@@ -98,7 +98,7 @@ L'espèce est obligatoire, le dresseur facultatif. Aucune autre contrainte méti
 | `nom_officiel` | `VARCHAR(50)` | `UID` | — |
 | `generation` | `VARCHAR(5)` | `M` | — |
 | `taille_moyenne` | `INTEGER` | — | — |
-| `poids_moyen` | `DECIMAL(5,2)` | — | — |
+| `poids_moyen` | `NUMERIC(5,2)` | — | — |
 
 Le numéro et le nom officiel sont chacun uniques et obligatoires. La génération est obligatoire. Le type principal est obligatoire ; le type secondaire est facultatif. Le champ `numero` représente une référence métier textuelle, et non une quantité à calculer.
 
@@ -160,13 +160,13 @@ Ne pas maintenir plusieurs schémas indépendants qui risqueraient de diverger. 
 
 - Partir du MLD simplifié, indépendamment de l'avancement dans les cours précédents.
 - Conserver les noms, les rôles de clés et les relations.
-- Les types ci-dessus constituent la correction recommandée, sans exclure les alternatives pertinentes définies par les spécifications de l'activité.
+- Les types ci-dessus constituent la correction recommandée. La [grille de contrôle de la 4.1](../activites/4.1-types-de-donnees.md#grille-de-contrôle-des-types) définit les alternatives acceptées.
 - Vérifier la compatibilité des types des FK et des clés référencées.
 - Privilégier les types textuels pour les codes et références métier dont le format peut évoluer ; ne pas appliquer cette règle indistinctement aux mesures, quantités ou identifiants techniques.
 
 ### Activité 4.2 — Contraintes
 
-- Partir d'un MLD typé ; utiliser le modèle typé de référence si l'activité 4.1 n'a pas été réalisée.
+- Partir du MLD typé de référence au démarrage et après une réinitialisation de 4.2, quels que soient les choix réalisés en 4.1.
 - Les types et la structure ne sont pas éditables dans cette activité.
 - Les rôles PK, FK et PFK restent présents et non modifiables. Les contraintes métier sont à attribuer par l'apprenti.
 - Vérifier particulièrement les trois FK obligatoires et les deux FK facultatives.

@@ -6,7 +6,7 @@ Application pédagogique en français pour les apprentis informaticiens de premi
 
 Le contexte Pokémon sert de fil conducteur. L'application rend observables les liens entre besoins métier, MCD, MLD, formulaires et enregistrements, sans imposer la manipulation d'un logiciel de dessin complexe.
 
-Ce document définit les comportements communs. Les fichiers de `docs/activites/` précisent les comportements propres à chaque activité. Les détails techniques appartiennent à `ARCHITECTURE.md` et les étapes de réalisation à `ROADMAP.md`.
+Ce document définit les comportements communs. Les fichiers de `docs/references/activites/` précisent les comportements propres à chaque activité. Les détails techniques figurent dans `ARCHITECTURE.md`.
 
 ## 2. Sources de référence et priorité
 
@@ -14,7 +14,7 @@ Ce document définit les comportements communs. Les fichiers de `docs/activites/
 - `docs/references/conventions/` : conventions originales de modélisation, types et contraintes. `conventions-complementaires.md` prévaut explicitement sur les autres conventions en cas de divergence (notamment nommage des tables associatives par les deux noms au singulier séparés par `_`).
 - `docs/references/modeles/modele-pokemon.md` : modèle pédagogique commun actualisé ; il prévaut sur les captures originales pour les adaptations validées. Conserver les noms exacts des tables et des champs. Ne pas réintroduire `fk_evolution`. Respecter les FK obligatoires corrigées.
 - `docs/wireframes/` : maquettes indicatives de l'interface générale et du mode formateur. Les exigences fonctionnelles priment sur les anciennes propositions graphiques, notamment pour le quatrième réglage du mode guidé et l'absence de profils apprenants.
-- `docs/activites/` : règles spécifiques, scénarios, objectifs et critères d'acceptation. En cas de divergence apparente avec une règle commune, appliquer la précision propre à l'activité lorsqu'elle constitue une exception explicite ; sinon signaler le conflit avant d'implémenter.
+- `docs/references/activites/` : règles spécifiques, scénarios, objectifs et critères d'acceptation. En cas de divergence apparente avec une règle commune, appliquer la précision propre à l'activité lorsqu'elle constitue une exception explicite ; sinon signaler le conflit avant d'implémenter.
 
 Ne pas inventer de convention, de règle métier ni de champ manquant. La référence technique externe Pokédex n'impose pas les fonctionnalités du nouveau projet.
 
@@ -42,17 +42,17 @@ L'espace de travail présente le titre, les consignes utiles, le simulateur et l
 
 | Cours | Activité | Intention | Statut fonctionnel |
 |---|---|---|---|
-| 1 | 1.1 — Derrière une application | Manipuler une mini-application Pokémon, révéler les données brutes sous forme de fichier texte et comparer la persistance simulée. | [Spécifiée](docs/activites/1.1-derriere-une-application.md) |
+| 1 | 1.1 — Derrière une application | Manipuler une mini-application Pokémon, révéler les données brutes sous forme de fichier texte et comparer la persistance simulée. | [Spécifiée](docs/references/activites/1.1-derriere-une-application.md) |
 | 2 | 2.1 — Du formulaire aux enregistrements | Relier champs de saisie, colonnes, table et enregistrements. | À détailler |
 | 2 | 2.2 — Structure ou données ? | Prédire et observer les effets des modifications de structure et de données. | À détailler |
 | 3 | 3.1 — Découvrir la redondance | Modifier des valeurs répétées dans un fichier plat et constater les incohérences. | À détailler |
 | 3 | 3.2 — Séparer et relier les données | Séparer les informations, relier les occurrences, puis révéler les identifiants et introduire PK/FK. | À détailler |
 | 3 | 3.3 — Transformer un MCD en MLD | Construire des clés dans un MLD et tester les choix avec des missions métier et des saisies. | À détailler |
 | 3 | 3.4 — Découvrir les tables associatives | Comparer une FK de chaque côté et une table associative sur les mêmes missions N:N. | À détailler |
-| 4 | 4.1 — Attribuer les types de données | Compléter le MLD simplifié avec les types et paramètres, expérimenter et contrôler les tables. | [Spécifiée, prioritaire](docs/activites/4.1-types-de-donnees.md) |
-| 4 | 4.2 — Attribuer les contraintes | Compléter le MLD typé avec les contraintes, expérimenter et contrôler les tables. | [Spécifiée, prioritaire](docs/activites/4.2-contraintes.md) |
+| 4 | 4.1 — Attribuer les types de données | Compléter le MLD simplifié avec les types et paramètres, expérimenter et contrôler les tables. | [Spécifiée, prioritaire](docs/references/activites/4.1-types-de-donnees.md) |
+| 4 | 4.2 — Attribuer les contraintes | Compléter le MLD typé avec les contraintes, expérimenter et contrôler les tables. | [Spécifiée, prioritaire](docs/references/activites/4.2-contraintes.md) |
 
-Les six activités à détailler sont des intentions, pas des autorisations de les implémenter. Ne pas créer de faux exercices fonctionnels. Le catalogue peut les représenter comme non disponibles tant qu'elles ne sont pas développées. Les activités 4.1 et 4.2 doivent fonctionner indépendamment des cours précédents, à partir du modèle de référence.
+Utiliser les neuf entrées du catalogue pour préparer la navigation et les lignes de gestion du formateur. Un écran limité au titre peut servir à vérifier le squelette et les réglages, avec un état « À venir » tant que l’exercice est en préparation. Les six activités à détailler restent au stade de l’intention pédagogique. Les activités 4.1 et 4.2 sont prévues au cours 4, après les PK/FK du cours 3. Chacune démarre indépendamment à partir du modèle de référence.
 
 ## 6. Modes d'apprentissage
 
@@ -71,7 +71,7 @@ Même simulateur et mêmes données, enrichis d'un scénario pas à pas : questi
 | Mode guidé désactivé | Exploration libre | Libre uniquement ; sélecteur masqué |
 | Mode guidé activé | Découverte guidée | Guidé et libre |
 
-Le basculement manuel ne réinitialise pas les manipulations ni la progression. Une actualisation avec le guidé autorisé sélectionne le guidé et permet de reprendre sa progression locale. L'activation distante ne force pas un changement de mode pendant une manipulation ; le formateur peut demander aux apprentis d'actualiser. Si le guidé est désactivé alors qu'il est utilisé, proposer un retour au libre sans perte de travail (comportement proposé à confirmer lors de l'implémentation).
+Le changement manuel de mode conserve les manipulations et la progression. Si le travail local empêche une manipulation exigée par le parcours guidé, expliquer le conflit et proposer le mode libre avec le travail conservé ou une réinitialisation confirmée de cette activité pour démarrer le guidé. Appliquer la même règle à l’ouverture ou à l’actualisation lorsqu’un travail est restauré. Les réglages publiés s’appliquent à la prochaine ouverture ou actualisation de l’activité. Un parcours guidé déjà ouvert peut se poursuivre après sa désactivation par le formateur.
 
 ## 7. Mode formateur et administration
 
@@ -90,9 +90,9 @@ Pour chaque activité, présenter quatre interrupteurs indépendants :
 | Afficher la correction | Autorise la consultation du corrigé, sans modifier le travail réalisé ni débloquer une activité. |
 | Mode guidé | Autorise le tutoriel et le sélectionne par défaut conformément à la section 6. |
 
-La visibilité et le verrouillage prévalent sur les deux autres réglages pour l'accès apprenti. Le formateur authentifié doit pouvoir préparer et tester une activité sans la rendre disponible aux apprentis (comportement proposé).
+La visibilité et le verrouillage prévalent sur les deux autres réglages pour l'accès apprenti. Le formateur authentifié peut préparer et tester une activité masquée ou verrouillée.
 
-L'écran comporte les boutons « Tout cocher », « Tout décocher », « Enregistrer » et « Quitter le mode formateur », ainsi qu'une légende des options et des états. Les deux actions globales modifient littéralement tous les interrupteurs du cours affiché, y compris le verrouillage. Elles ne publient pas avant « Enregistrer ». Indiquer les changements non enregistrés ; ne pas présenter une sauvegarde comme réussie avant confirmation. Signaler les erreurs et permettre de réessayer. Les réglages enregistrés sont partagés et persistants ; ils s'appliquent sans redéploiement. Les clients sont informés des changements ; ne pas effacer le travail local si une activité devient indisponible. Les détails de synchronisation sont techniques.
+L'écran comporte les boutons « Tout cocher », « Tout décocher », « Enregistrer » et « Quitter le mode formateur », ainsi qu'une légende des options et des états. Les deux actions globales modifient littéralement tous les interrupteurs du cours affiché, y compris le verrouillage. Elles ne publient pas avant « Enregistrer ». Indiquer les changements non enregistrés ; ne pas présenter une sauvegarde comme réussie avant confirmation. Signaler les erreurs et permettre de réessayer. Les réglages enregistrés sont partagés et persistants ; ils s'appliquent sans redéploiement. Le menu se met à jour à réception des changements. Une nouvelle ouverture, y compris via un lien direct, ou une actualisation applique les derniers réglages. Une publication ne recharge, ne ferme et ne change pas le mode d’une activité déjà ouverte. Le travail local est conservé si l’activité devient indisponible.
 
 ### Guide pédagogique
 
@@ -130,7 +130,7 @@ Deux actions distinctes :
 | Enregistrer | Les données saisies sont-elles compatibles avec le modèle actuellement construit ? |
 | Contrôler cette table | Le modèle construit satisfait-il les besoins métier de l'activité ? |
 
-Le contrôle de la conception est effectué à la demande lorsqu'il est prévu. Pour 4.1, distinguer adapté, fonctionnel mais peu adapté (avertissement non bloquant), et inadapté/incomplet (bloquant). Accepter les alternatives justifiées et vérifier la compatibilité des clés. Pour 4.2, distinguer correct et incorrect ; accepter des numéros de groupes équivalents. Les critères exacts sont ceux des spécifications détaillées et des conventions ; ne pas inventer de barème arbitraire.
+Le contrôle de la conception est effectué à la demande lorsqu'il est prévu. Pour 4.1, appliquer la [grille de contrôle des types](docs/references/activites/4.1-types-de-donnees.md#grille-de-contrôle-des-types) pour distinguer adapté, fonctionnel mais peu adapté (avertissement non bloquant) et inadapté ou incomplet (bloquant). Vérifier aussi la compatibilité des clés. Pour 4.2, distinguer correct et incorrect et accepter des numéros de groupes équivalents selon la fiche d’activité.
 
 Afficher l'avancement table par table ; invalider un contrôle devenu obsolète après une modification, y compris sur les tables liées si nécessaire. Les retours indiquent ce qui doit être revu sans révéler immédiatement la solution. La réussite d'une expérimentation n'est obligatoire pour terminer que si la spécification de l'activité l'exige.
 
@@ -142,7 +142,7 @@ Conserver localement, par activité, les choix de modélisation, enregistrements
 
 Prévoir une réinitialisation explicite qui restaure l'état initial prévu, avec confirmation avant perte de travail. Une réinitialisation ne doit pas modifier les réglages partagés du formateur ni les autres activités.
 
-La 4.2 reprend le MLD typé validé de la 4.1 s'il est disponible ; sinon elle utilise le MLD typé de référence. Les données expérimentales ne sont pas une dépendance obligatoire entre les deux activités. Les autres modalités de transfert seront définies dans les activités concernées.
+La 4.1 démarre depuis le MLD simplifié. La 4.2 démarre et se réinitialise depuis le MLD typé de référence, avec ses propres données d’expérimentation.
 
 Les réglages formateur sont conservés côté service partagé (Supabase envisagé), accessibles en lecture selon les besoins et modifiables uniquement par le formateur autorisé. Les simulations et progrès des apprentis ne nécessitent pas de stockage distant.
 
@@ -155,7 +155,7 @@ Hors périmètre initial : impression/export du MLD, génération ou exécution 
 ## 13. Critères d'acceptation transversaux
 
 - [ ] Interface générale et navigation conformes aux exigences, en français.
-- [ ] Une activité invisible ou verrouillée n'est pas accessible aux apprentis, même par URL directe.
+- [ ] Une activité invisible ou verrouillée ne peut pas être ouverte ou actualisée par les apprentis, même par URL directe. Une publication conserve l’activité déjà ouverte et son mode courant.
 - [ ] Les quatre paramètres du formateur sont enregistrés, persistants et synchronisés ; un apprenti ne peut pas les modifier côté serveur.
 - [ ] Les deux modes partagent le simulateur ; priorité du guidé respectée à l'ouverture et à l'actualisation.
 - [ ] Le guide formateur est accessible dans son mode et masquable.
@@ -168,8 +168,8 @@ Hors périmètre initial : impression/export du MLD, génération ou exécution 
 ## 14. Décisions restant à préciser
 
 - Spécifications détaillées des activités 2.1 à 3.4.
-- Critères métier exacts des types alternatifs, contenu exhaustif des fiches d'aide selon les conventions originales, et jeux de données initiaux. Signaler les lacunes plutôt que choisir arbitrairement.
+- Contenu des fiches d'aide selon les conventions originales et jeux de données initiaux.
 - Vérification du type de `Dresseur.prenom` sur le corrigé UMLet original si disponible (VARCHAR(50) retenu provisoirement dans le modèle de référence).
-- Comportements proposés en sections 6, 7 et 9 à confirmer si nécessaire ; les décisions d'architecture, sécurité, tests et déploiement seront documentées séparément.
+- Valeurs initiales des quatre réglages par activité et modalités détaillées des saisies simulées.
 
 Statut : spécifications générales actualisées à partir des décisions de conception ; aucun développement n'est déclaré terminé par ce document.

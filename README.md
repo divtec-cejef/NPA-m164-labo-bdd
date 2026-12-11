@@ -28,7 +28,7 @@ Phase de préparation du développement. Les activités 1.1, 4.1 et 4.2 sont sp�
 
 ## Technologies envisagées
 
-Vue.js (Composition API), TypeScript, Pinia, Vue Router, Vuetify, Supabase (configuration partagée et authentification du formateur), Vercel (hébergement). Les choix techniques seront confirmés dans `ARCHITECTURE.md` après analyse du projet Pokédex de référence.
+Vue.js (Composition API), TypeScript, Pinia, Vue Router, Vuetify, Supabase (configuration partagée et authentification du formateur), Vercel (hébergement). Les décisions techniques retenues et les points encore ouverts figurent dans `ARCHITECTURE.md`.
 
 ## Installation et démarrage
 
@@ -41,8 +41,7 @@ Le projet frontend n'est pas encore initialisé. Les commandes d'installation, d
 | [SPECIFICATIONS.md](SPECIFICATIONS.md) | Exigences fonctionnelles communes et catalogue des activités. |
 | [AGENTS.md](AGENTS.md)                 | Instructions de travail de l'agent. |
 | [ARCHITECTURE.md](ARCHITECTURE.md)     | Décisions techniques et organisation du code. |
-| [ROADMAP.md](ROADMAP.md)               | Lots, priorités et avancement. |
-| [docs/activites/](docs/activites/)     | Spécifications détaillées par activité. |
+| [docs/references/activites/](docs/references/activites/)     | Spécifications détaillées par activité. |
 | [docs/references/](docs/references/)   | Programme, cours, conventions et modèles pédagogiques. |
 | [docs/wireframes/](docs/wireframes/)   | Références visuelles générales. |
 
