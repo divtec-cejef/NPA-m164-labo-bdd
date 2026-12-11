@@ -39,13 +39,13 @@
     <figure v-else-if="example?.kind === 'keys'" class="example-card">
       <figcaption>Référence de l’individu au dresseur</figcaption>
       <div class="key-pair">
-        <div>Individu.fk_dresseur <code>{{ example.matching ? 'INTEGER' : 'VARCHAR(10)' }}</code></div>
+        <div>Individu.fk_dresseur <code>{{ formatType(example.foreignType) }}</code></div>
         <v-icon icon="mdi-arrow-right" aria-hidden="true" />
-        <div>Dresseur.pk_dresseur <code>INTEGER</code></div>
+        <div>Dresseur.pk_dresseur <code>{{ formatType(example.primaryType) }}</code></div>
       </div>
-      <p class="example-output" :class="example.matching ? 'accepted' : 'refused'">
-        <v-icon :icon="example.matching ? 'mdi-check-circle-outline' : 'mdi-close-circle-outline'" size="18" aria-hidden="true" />
-        {{ example.matching ? 'Clés compatibles' : 'Clés incompatibles' }}
+      <p class="example-output" :class="exampleKeysMatch ? 'accepted' : 'refused'">
+        <v-icon :icon="exampleKeysMatch ? 'mdi-check-circle-outline' : 'mdi-close-circle-outline'" size="18" aria-hidden="true" />
+        {{ exampleKeysMatch ? 'Clés compatibles' : 'Clés incompatibles' }}
       </p>
     </figure>
 
@@ -85,6 +85,8 @@ import { useTypesActivityStore } from '@/stores/typesActivityStore'
 
 const store = useTypesActivityStore()
 const example = computed(() => store.guidedFrame.example)
+const exampleKeysMatch = computed(() => example.value?.kind === 'keys' &&
+  formatType(example.value.foreignType) === formatType(example.value.primaryType))
 const trainerRecord = initialRecords().Dresseur[0]
 const trainerColumns = pokemonModel.Dresseur.map(field => field.name)
 const atStart = computed(() => store.work.guided.step === 0 && store.work.guided.frame === 0)

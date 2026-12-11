@@ -12,7 +12,7 @@ export interface GuidedField {
 export type GuidedExample =
   | { kind: 'values', cases: { type: DataType, input: string }[] }
   | { kind: 'record' }
-  | { kind: 'keys', matching: boolean }
+  | { kind: 'keys', foreignType: DataType, primaryType: DataType }
 
 export interface GuidedFrame {
   text: string
@@ -21,7 +21,7 @@ export interface GuidedFrame {
   target?: GuideTarget
   task?: 'trainerKey' | 'trainerFields' | 'trainerForm'
   table?: TableName
-  field?: GuidedField
+  fields?: GuidedField[]
   example?: GuidedExample
 }
 
@@ -34,6 +34,16 @@ const integer: DataType = { name: 'INTEGER' }
 const shortText: DataType = { name: 'VARCHAR', length: 30 }
 const weight: DataType = { name: 'NUMERIC', precision: 5, scale: 2 }
 
+function trainerKeyExample (foreignType: DataType): Pick<GuidedFrame, 'fields' | 'example'> {
+  return {
+    fields: [
+      { id: 'Individu.fk_dresseur', part: 'type', previewType: foreignType },
+      { id: 'Dresseur.pk_dresseur', part: 'type', previewType: integer },
+    ],
+    example: { kind: 'keys', foreignType, primaryType: integer },
+  }
+}
+
 export const guidedSteps: GuidedStep[] = [
   {
     title: 'Observer le modèle',
@@ -44,11 +54,11 @@ export const guidedSteps: GuidedStep[] = [
       },
       {
         text: 'Il manque le type. Sur la ligne pk_dresseur, PK indique que le champ est la clé primaire. On indique son type à droite du nom du champ. Ici, la clé est un entier, INTEGER.',
-        table: 'Dresseur', target: 'model', field: { id: 'Dresseur.pk_dresseur', part: 'structure', previewType: integer },
+        table: 'Dresseur', target: 'model', fields: [{ id: 'Dresseur.pk_dresseur', part: 'structure', previewType: integer }],
       },
       {
         text: 'Dans la même colonne, le champ nom peut prendre le type VARCHAR(30). Il accepte un texte de longueur variable, jusqu’à 30 caractères.',
-        table: 'Dresseur', target: 'model', field: { id: 'Dresseur.nom', part: 'type', previewType: shortText },
+        table: 'Dresseur', target: 'model', fields: [{ id: 'Dresseur.nom', part: 'type', previewType: shortText }],
       },
     ],
   },
@@ -57,7 +67,7 @@ export const guidedSteps: GuidedStep[] = [
     frames: [
       {
         text: 'À toi de construire la table Dresseur. Clique sur pk_dresseur dans le MLD et choisis un type entier. La base de données générera la valeur de cette clé à chaque nouvel enregistrement.',
-        table: 'Dresseur', target: 'model', task: 'trainerKey', field: { id: 'Dresseur.pk_dresseur', part: 'type' },
+        table: 'Dresseur', target: 'model', task: 'trainerKey', fields: [{ id: 'Dresseur.pk_dresseur', part: 'type' }],
       },
       {
         text: 'Utilise le panneau Configuration pour attribuer les types suivants aux trois champs. Un âge comme 17 peut servir à comparer des valeurs ou à calculer une moyenne.',
@@ -98,7 +108,7 @@ export const guidedSteps: GuidedStep[] = [
       {
         text: 'Dans la table Espece, 00025 désigne un Pokémon dans le Pokédex. Avec un entier, la base garde 25. Si les zéros font partie du code à afficher, un type textuel garde 00025.',
         note: { title: 'Attention', text: 'Pour calculer avec des valeurs entières, préfère un type entier comme INTEGER. Pour conserver un code tel qu’il a été saisi, choisis un type textuel.' },
-        table: 'Espece', target: 'model', field: { id: 'Espece.numero', part: 'row' },
+        table: 'Espece', target: 'model', fields: [{ id: 'Espece.numero', part: 'row' }],
         example: { kind: 'values', cases: [
           { type: integer, input: '00025' }, { type: { name: 'VARCHAR', length: 10 }, input: '00025' },
         ] },
@@ -117,7 +127,7 @@ export const guidedSteps: GuidedStep[] = [
     frames: [
       {
         text: 'NUMERIC(5,2) réserve cinq chiffres au total, dont deux après la virgule. Avec trois chiffres avant la virgule, 999,99 tient dans le champ et 1000 dépasse sa capacité.',
-        table: 'Individu', target: 'model', field: { id: 'Individu.poids', part: 'type' },
+        table: 'Individu', target: 'model', fields: [{ id: 'Individu.poids', part: 'type' }],
         example: { kind: 'values', cases: [{ type: weight, input: '999,99' }, { type: weight, input: '1000' }] },
       },
       {
@@ -141,14 +151,14 @@ export const guidedSteps: GuidedStep[] = [
     frames: [
       {
         text: 'Dans Individu, fk_dresseur renvoie à la clé primaire de Dresseur. Dans ce modèle, deux clés de types différents ne permettent pas de relier les lignes. Donne le même type à la clé étrangère et à la clé primaire.',
-        table: 'Individu', target: 'model', field: { id: 'Individu.fk_dresseur', part: 'structure' },
-        example: { kind: 'keys', matching: false },
+        table: 'Individu', target: 'model',
+        ...trainerKeyExample({ name: 'VARCHAR', length: 10 }),
       },
       {
         text: 'Les deux clés ont maintenant le même type. Le formulaire d’Individu permet de choisir un dresseur existant.',
-        note: { title: 'À retenir', text: 'Dans cet exercice, INTEGER est un choix simple pour les clés primaires techniques. Reprends le même type pour les clés étrangères qui y font référence.' },
-        table: 'Individu', target: 'form', field: { id: 'Individu.fk_dresseur', part: 'type' },
-        example: { kind: 'keys', matching: true },
+        note: { title: 'À retenir', text: 'INTEGER est un choix simple pour les clés primaires techniques. Reprends le même type pour toutes les clés étrangères qui y font référence.' },
+        table: 'Individu', target: 'form',
+        ...trainerKeyExample(integer),
       },
     ],
   },

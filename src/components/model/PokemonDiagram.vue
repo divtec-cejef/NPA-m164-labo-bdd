@@ -22,7 +22,7 @@
             </small>
           </header>
           <ul class="model-fields">
-            <li v-for="{ field, id, type, feedback, previewType } in tableFields[table]" :key="id">
+            <li v-for="{ field, id, type, feedback, guidedField, previewType } in tableFields[table]" :key="id">
               <div v-if="readOnly" class="model-field">
                 <span v-if="field.key" class="field-key">{{ field.key }}</span>
                 <span class="field-name">{{ field.name }}</span>
@@ -36,9 +36,9 @@
                         v-bind="feedback ? mergeProps(activator, tooltip) : activator" type="button" class="model-field"
                         :class="{
                           'active-field': activeField === id,
-                          'guided-field': guidedField?.id === id,
-                          'guided-structure': guidedField?.id === id && guidedField.part === 'structure',
-                          'guided-type': guidedField?.id === id && guidedField.part === 'type',
+                          'guided-field': guidedField,
+                          'guided-structure': guidedField?.part === 'structure',
+                          'guided-type': guidedField?.part === 'type',
                         }"
                         :aria-label="`${id}, ${field.key ? field.key + ', ' : ''}${previewType ? 'exemple de type ' + formatType(previewType) : type ? formatType(type) : 'sans type'}${feedback ? ', ' + feedbackStates[feedback.level].label : ''}`"
                         @click="emit('select-field', table, field)"
@@ -113,7 +113,7 @@ const props = withDefaults(defineProps<{
   types?: ModelTypes
   activeTable?: TableName
   activeField?: string
-  guidedField?: GuidedField
+  guidedFields?: GuidedField[]
   assessments?: Partial<Record<TableName, TableAssessment>>
   validatedTables?: TableName[]
   readOnly?: boolean
@@ -140,12 +140,13 @@ const tableFields = computed(() => Object.fromEntries(tableNames.map(table => [
   table,
   pokemonModel[table].map(field => {
     const id = fieldId(table, field)
+    const guidedField = props.guidedFields?.find(item => item.id === id)
+    const previewType = guidedField?.previewType
     const matchingError = foreignKeyTypeError(table, field, props.types)
     const feedback = matchingError
       ? { level: 'blocked' as const, message: matchingError }
       : props.assessments?.[table]?.[field.name]
-    const previewType = props.guidedField?.id === id ? props.guidedField.previewType : undefined
-    return { field, id, type: props.types[id], feedback, previewType }
+    return { field, id, type: props.types[id], feedback: previewType ? undefined : feedback, guidedField, previewType }
   }),
 ])))
 

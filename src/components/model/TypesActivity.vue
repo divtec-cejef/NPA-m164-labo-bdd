@@ -56,7 +56,7 @@
       <div class="model-layout">
         <PokemonDiagram
           :types="store.work.types" :active-table="activeTable" :active-field="activeField"
-          :guided-field="guideFrame?.field"
+          :guided-fields="guideFrame?.fields"
           :assessments="store.assessments" :validated-tables="store.validatedTables"
           @select-table="selectTable" @select-field="selectField" @change-type="store.setType"
         />
@@ -68,7 +68,7 @@
           <div class="config-fields">
             <div
               v-for="field in activeFields" :key="fieldId(activeTable, field)" class="config-field"
-              :class="{ 'guide-field': guideFrame?.field?.id === fieldId(activeTable, field) ||
+              :class="{ 'guide-field': guideFrame?.fields?.some(guideField => guideField.id === fieldId(activeTable, field)) ||
                 (guideFrame?.table === activeTable && guideFrame.assignments?.some(assignment => assignment.name === field.name)) }"
             >
               <strong>{{ field.name }}</strong><small v-if="field.key">{{ field.key }}</small>
