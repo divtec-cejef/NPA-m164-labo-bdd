@@ -51,6 +51,12 @@ Sauvegarder par activité un document JSON versionné dans `localStorage`, avec 
 - Charger les réglages avant d’autoriser l’accès apprenti, puis écouter les changements via Supabase Realtime et relire les réglages après reconnexion. Si le chargement initial échoue, afficher une erreur avec possibilité de réessayer. Mettre à jour le menu et utiliser les réglages synchronisés pour les nouvelles ouvertures. Garder les réglages appliqués à l’activité en cours jusqu’à sa prochaine ouverture ou actualisation. Une publication ne déclenche ni navigation, ni rechargement, ni changement de mode, et conserve le travail local.
 - Le réglage de correction pilote son affichage. Les corrections embarquées restent inspectables dans le code livré au navigateur. Le guide est réservé à l’interface formateur et son panneau peut rester fermé pendant une démonstration.
 
+### Configuration du projet Supabase
+
+La Data API est activée, l’attribution automatique des droits d’accès est désactivée et l’activation automatique de RLS est activée.
+
+Dans `supabase/migrations/`, déclarer explicitement les droits `GRANT` nécessaires par rôle, l’activation de RLS avec `ALTER TABLE … ENABLE ROW LEVEL SECURITY` sur les tables exposées et les politiques `CREATE POLICY` qui encadrent les opérations autorisées. Pour les réglages partagés, autoriser la lecture anonyme et réserver l’écriture aux comptes formateurs autorisés, conformément aux règles ci-dessus.
+
 ## Hébergement et vérification
 
 Déployer la SPA sur Vercel à partir du dossier `dist/` produit par Vite. Configurer la réécriture des URL d’activité vers `index.html` pour permettre leur ouverture et leur actualisation. Fournir l’URL et la clé publique Supabase dans l’environnement du build. Conserver les clés privilégiées côté serveur.
