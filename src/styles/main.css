@@ -163,7 +163,6 @@ a {
 }
 
 .nav-activity.router-link-exact-active {
-  background: var(--labo-surface);
   color: var(--labo-accent);
   font-weight: 700;
 }
