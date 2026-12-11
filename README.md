@@ -58,6 +58,35 @@ L’application s’ouvre côté apprenti. Pour accéder au mode formateur, cliq
 
 Conserver les mots de passe dans Supabase Auth et utiliser uniquement la clé publique dans le frontend.
 
+## Déploiement sur Vercel
+
+La version de production est accessible sur [labo-bdd.exospirit.ch](https://labo-bdd.exospirit.ch). Le [projet Vercel de l’équipe exospirit](https://vercel.com/exospirit/npa-m164-labo-bdd) est relié au [dépôt GitHub public](https://github.com/divtec-cejef/NPA-m164-labo-bdd).
+
+### Build et environnement
+
+| Paramètre Vercel | Valeur |
+|---|---|
+| Framework | Vite |
+| Répertoire racine | Racine du dépôt |
+| Version Node.js dans les paramètres du projet | 24.x |
+| Commande d’installation | `npm ci` |
+| Commande de build | `npm run build` |
+| Répertoire de sortie | `dist` |
+
+La version effective de Node.js est déterminée par `engines.node` dans [`package.json`](package.json) lorsque cette plage autorise une version plus récente. [Gestion des versions Node.js sur Vercel](https://vercel.com/docs/functions/runtimes/node-js/node-js-versions)
+
+Dans **Settings → Environment Variables**, renseigner `VITE_SUPABASE_URL` et `VITE_SUPABASE_PUBLISHABLE_KEY` dans l’environnement **Production**. Vite intègre ces valeurs publiques au JavaScript pendant le build. Une modification de ces variables prend effet au déploiement suivant. Appliquer les migrations séparément dans Supabase, selon les étapes ci-dessus.
+
+### Publication depuis GitHub
+
+La branche de production est `main`. Un push ou une fusion sur cette branche déclenche un build via l’intégration GitHub. Après un build réussi, Vercel publie le déploiement sur le sous-domaine. Le forfait Hobby exige que l’auteur du commit soit le propriétaire de l’équipe Vercel et que le dépôt de l’organisation reste public. [Règles de l’intégration Git Vercel](https://vercel.com/docs/git)
+
+Pour contrôler une publication, ouvrir [Deployments](https://vercel.com/exospirit/npa-m164-labo-bdd/deployments), retrouver le SHA du commit et vérifier que le déploiement de `main` est marqué **Production** et **Ready**. Ouvrir ensuite l’[activité 4.1 par son URL directe](https://labo-bdd.exospirit.ch/cours/4/activites/4.1) et actualiser la page. Les réécritures de [`vercel.json`](vercel.json) permettent au routeur de traiter les chemins sous `/cours/` et la page `/introuvable`.
+
+### Domaine et HTTPS
+
+Le sous-domaine `labo-bdd.exospirit.ch` est associé à l’environnement **Production** dans Vercel. Dans la zone Cloudflare `exospirit.ch`, l’enregistrement est un `CNAME` de nom `labo-bdd` vers `7aa36e514f478e3c.vercel-dns-017.com`, en mode **DNS uniquement**, avec un TTL **Auto**. Vercel émet et renouvelle le certificat HTTPS. [Configuration du domaine et du certificat](https://vercel.com/docs/domains/set-up-custom-domain)
+
 ## Documentation
 
 | Document                               | Rôle |
