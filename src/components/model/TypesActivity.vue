@@ -93,7 +93,7 @@
 
     <v-dialog
       :model-value="!!visibleHelp" aria-labelledby="types-help-title" :max-width="visibleHelp === 'correction' ? 1180 : 760"
-      @update:model-value="!$event && (help = undefined)"
+      @update:model-value="!$event && closeHelp()"
     >
       <v-card v-if="visibleHelp">
         <v-card-title class="help-title">
@@ -131,7 +131,7 @@
         </v-card-text>
         <v-card-actions>
           <v-spacer />
-          <v-btn @click="help = undefined">Fermer</v-btn>
+          <v-btn @click="closeHelp">Fermer</v-btn>
         </v-card-actions>
       </v-card>
     </v-dialog>
@@ -152,8 +152,9 @@
 
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
-import { useRouter } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
 import { fieldDescription } from '@/activities/types/scenario'
+import { correctionAvailable } from '@/activities/settings'
 import { typeParametersError } from '@/domain/dataTypes'
 import { fieldId, pokemonModel, tableNames } from '@/domain/pokemonModel'
 import type { ModelField, TableName } from '@/domain/pokemonModel'
@@ -175,6 +176,7 @@ const helpTitles = {
 }
 
 const router = useRouter()
+const route = useRoute()
 const guideUrl = router.resolve({ name: 'types-instructor-guide', params: { courseId: '4' } }).href
 const auth = useAuthStore()
 const settings = useSettingsStore()
@@ -182,7 +184,8 @@ const store = useTypesActivityStore()
 
 // Les choix publiés s’appliquent à l’ouverture suivante de l’activité.
 const canGuide = settings.published?.['4.1']?.guided_mode ?? false
-const canCorrect = settings.published?.['4.1']?.show_correction ?? false
+const canCorrect = ref(correctionAvailable('4.1', settings.published?.['4.1']))
+const correctionRequested = computed(() => route.name === 'activity' && route.query.corrige === '1')
 
 const activeTable = ref<TableName>('Dresseur')
 const activeField = ref<string>()
@@ -205,7 +208,7 @@ const fieldCount = Object.values(pokemonModel).reduce((total, fields) => total +
 const validatedAll = computed(() => store.validatedTables.length === tableNames.length)
 const visibleHelp = computed(() => {
   if (help.value === 'instructor' && !auth.isInstructor) return
-  if (help.value === 'correction' && !canCorrect) return
+  if (help.value === 'correction' && !canCorrect.value) return
   return help.value
 })
 
@@ -243,6 +246,28 @@ function openGuideWindow () {
   guideWindow.location.replace(guideUrl)
   help.value = undefined
 }
+
+function clearCorrectionQuery () {
+  const query = { ...route.query }
+  delete query.corrige
+  void router.replace({ path: route.path, query, hash: route.hash })
+}
+
+function closeHelp () {
+  if (help.value === 'correction' && correctionRequested.value) clearCorrectionQuery()
+  help.value = undefined
+}
+
+watch(correctionRequested, requested => {
+  if (!requested) {
+    if (help.value === 'correction') help.value = undefined
+    return
+  }
+  // Le routeur a relu les réglages avant cette demande explicite d’ouverture.
+  canCorrect.value = correctionAvailable('4.1', settings.published?.['4.1'])
+  if (canCorrect.value) help.value = 'correction'
+  else clearCorrectionQuery()
+}, { immediate: true })
 
 watch(help, value => {
   guidePopupBlocked.value = false

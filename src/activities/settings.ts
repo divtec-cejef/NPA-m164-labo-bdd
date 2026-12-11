@@ -43,3 +43,9 @@ export function activityAccess (settings: ActivitySettings | undefined, isInstru
   if (!settings?.is_visible) return 'hidden'
   return settings.is_locked ? 'locked' : 'open'
 }
+
+const activitiesWithCorrection: ReadonlySet<Activity['id']> = new Set(['4.1'])
+
+export function correctionAvailable (activityId: Activity['id'], settings?: ActivitySettings) {
+  return activitiesWithCorrection.has(activityId) && settings?.show_correction === true
+}

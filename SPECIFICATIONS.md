@@ -134,7 +134,7 @@ Le contrôle de la conception est effectué à la demande lorsqu'il est prévu. 
 
 Afficher l'avancement table par table ; invalider un contrôle devenu obsolète après une modification, y compris sur les tables liées si nécessaire. Les retours indiquent ce qui doit être revu sans révéler immédiatement la solution. La réussite d'une expérimentation n'est obligatoire pour terminer que si la spécification de l'activité l'exige.
 
-La correction de référence est consultable uniquement si autorisée par le formateur (ou dans son espace réservé). Elle ne remplace pas les choix ni les données de l'apprenti. Le contrôle pédagogique reste disponible indépendamment. Le masquage de corrigés intégrés au frontend est un contrôle pédagogique, pas une garantie de confidentialité face à l'inspection du code ; toute exigence de confidentialité réelle nécessite une décision technique explicite.
+La correction de référence est consultable uniquement si autorisée par le formateur (ou dans son espace réservé). Pour une activité accessible dont le corrigé est disponible et autorisé, le menu latéral propose « Voir le corrigé » sous le titre. Ce lien ouvre l’activité avec le corrigé affiché. Le corrigé ne remplace pas les choix ni les données de l’apprenti. Le contrôle pédagogique reste disponible indépendamment. Le masquage de corrigés intégrés au frontend est un contrôle pédagogique, pas une garantie de confidentialité face à l'inspection du code ; toute exigence de confidentialité réelle nécessite une décision technique explicite.
 
 ## 11. Persistance et réinitialisation
 

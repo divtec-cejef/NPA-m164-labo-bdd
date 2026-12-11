@@ -168,6 +168,21 @@ a {
   font-weight: 700;
 }
 
+.nav-corrections {
+  margin-inline-start: 22px;
+  padding-inline-start: 5px;
+  border-inline-start: 1px solid var(--labo-line);
+}
+
+.nav-correction {
+  padding-block: 5px;
+}
+
+.nav-correction[aria-current="page"] {
+  color: var(--labo-accent);
+  font-weight: 700;
+}
+
 .nav-course > :is(a, button):hover,
 a.nav-activity:hover {
   background: #e3eff6;

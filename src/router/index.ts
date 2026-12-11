@@ -28,7 +28,7 @@ const router = createRouter({
   scrollBehavior: () => ({ top: 0 }),
 })
 
-router.beforeEach(async to => {
+router.beforeEach(async (to, from) => {
   if (!('courseId' in to.params)) return
 
   const course = findCourse(to.params.courseId)
@@ -50,6 +50,8 @@ router.beforeEach(async to => {
 
   const activity = findActivity(course, to.params.activityId)
   if (!activity) return { name: 'not-found' }
+  // Fermer le corrigé conserve l’accès de l’activité déjà ouverte.
+  if (to.path === from.path && from.query.corrige === '1' && to.query.corrige === undefined) return
   if (auth.isInstructor && activity.id !== '4.1') return
 
   const settings = useSettingsStore()
