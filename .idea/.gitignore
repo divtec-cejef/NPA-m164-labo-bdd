@@ -1,6 +1,10 @@
 # Default ignored files
 /shelf/
 /workspace.xml
+# Local WebStorm project files
+/*.iml
+/modules.xml
+/vcs.xml
 # Editor-based HTTP Client requests
 /httpRequests/
 # Ignored default folder with query files
