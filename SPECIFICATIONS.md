@@ -111,6 +111,8 @@ Pour les activités 4.1 et 4.2, et comme principe réutilisable lorsqu'il convie
 
 En 4.1, le panneau de configuration reste visible. Le MLD occupe toute la largeur disponible, suivi du formulaire d’application de la table active et de ses données enregistrées en base de données. Le glossaire donne le sens des champs. Les données d’exemple permettent d’en observer les valeurs. Seules les propriétés de type et leurs paramètres sont éditables en 4.1. En 4.2, seules les contraintes supplémentaires sont éditables. Les noms, relations et clés préexistants restent fixes. Les exceptions et choix propres à une activité sont définis dans son fichier.
 
+En 4.1, le MLD est l’onglet actif à l’ouverture. L’onglet MCD donne accès au schéma conceptuel de référence et à ses cardinalités pendant l’exercice.
+
 ## 9. Formulaires et enregistrements simulés
 
 Le formulaire reflète le modèle réellement construit, même si celui-ci ne répond pas aux besoins métier. Les contrôles sont générés selon les types et contraintes applicables au stade pédagogique : texte, nombre, date, longueur, présence, unicité, etc. Les contraintes non encore enseignées ne doivent pas être introduites prématurément. Présenter les comportements qui dépendent de la configuration de la base dans le contexte de l’activité.

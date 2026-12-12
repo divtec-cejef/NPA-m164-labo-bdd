@@ -32,62 +32,73 @@
     </v-alert>
     <v-btn v-if="mode === 'guided' && store.work.guided.finished" class="resume-guided" variant="text" @click="store.restartGuided()">Recommencer le tutoriel</v-btn>
 
-    <section class="workspace-card" :class="{ 'guide-focus': guideFrame?.target === 'model' }" aria-labelledby="model-heading">
-      <header class="model-heading">
-        <div>
-          <h2 id="model-heading">Modèle logique de données</h2>
-          <p>Sélectionne une table pour la configurer. Clique sur un champ pour modifier son type directement dans le MLD.</p>
-        </div>
-        <div class="progress-copy" aria-live="polite">
-          <strong>{{ totalTyped }} / {{ fieldCount }}</strong> champs typés
-          <span>{{ store.validatedTables.length }} / {{ tableNames.length }} tables validées</span>
-        </div>
-      </header>
-
-      <div class="assessment-actions" :class="{ 'guide-assessment': guideFrame?.target === 'assessment' }">
-        <v-btn color="primary" variant="tonal" prepend-icon="mdi-check-decagram-outline" @click="store.checkTable(activeTable)">
-          Contrôler cette table
-        </v-btn>
-        <v-btn color="primary" variant="outlined" prepend-icon="mdi-check-all" @click="store.checkAllTables">
-          Contrôler toutes les tables
-        </v-btn>
-      </div>
-
-      <div class="model-layout">
-        <PokemonDiagram
-          :types="store.work.types" :active-table="activeTable" :active-field="activeField"
-          :guided-fields="guideFrame?.fields"
-          :assessments="store.assessments" :validated-tables="store.validatedTables"
-          @select-table="selectTable" @select-field="selectField" @change-type="store.setType"
-        />
-        <aside class="config-panel" :aria-label="`Configuration de ${activeTable}`">
-          <header>
-            <p class="context-label">Configuration</p>
-            <h3>{{ activeTable }}</h3>
-          </header>
-          <div class="config-fields">
-            <div
-              v-for="field in activeFields" :key="fieldId(activeTable, field)" class="config-field"
-              :class="{ 'guide-field': guideFrame?.fields?.some(guideField => guideField.id === fieldId(activeTable, field)) ||
-                (guideFrame?.table === activeTable && guideFrame.assignments?.some(assignment => assignment.name === field.name)) }"
-            >
-              <strong>{{ field.name }}</strong><small v-if="field.key">{{ field.key }}</small>
-              <DataTypePicker
-                :label="`Type de ${field.name}`" :model-value="store.work.types[fieldId(activeTable, field)]"
-                @update:model-value="store.setType(activeTable, field, $event)"
-              />
-            </div>
+    <section class="workspace-card" :class="{ 'guide-focus': modelTab === 'mld' && guideFrame?.target === 'model' }" aria-label="Modèles de données">
+      <v-tabs v-model="modelTab" class="model-tabs" color="primary" density="compact" aria-label="Représentation du modèle">
+        <v-tab id="types-mcd-tab" value="mcd" aria-controls="types-mcd-panel">MCD</v-tab>
+        <v-tab id="types-mld-tab" value="mld" aria-controls="types-mld-panel">MLD</v-tab>
+      </v-tabs>
+      <div v-show="modelTab === 'mld'" id="types-mld-panel" role="tabpanel" aria-labelledby="types-mld-tab">
+        <header class="model-heading">
+          <div>
+            <h2 id="model-heading">Modèle logique de données</h2>
+            <p>Sélectionne une table pour la configurer. Clique sur un champ pour modifier son type directement dans le MLD.</p>
           </div>
-        </aside>
+          <div class="progress-copy" aria-live="polite">
+            <strong>{{ totalTyped }} / {{ fieldCount }}</strong> champs typés
+            <span>{{ store.validatedTables.length }} / {{ tableNames.length }} tables validées</span>
+          </div>
+        </header>
+
+        <div class="assessment-actions" :class="{ 'guide-assessment': guideFrame?.target === 'assessment' }">
+          <v-btn color="primary" variant="tonal" prepend-icon="mdi-check-decagram-outline" @click="store.checkTable(activeTable)">
+            Contrôler cette table
+          </v-btn>
+          <v-btn color="primary" variant="outlined" prepend-icon="mdi-check-all" @click="store.checkAllTables">
+            Contrôler toutes les tables
+          </v-btn>
+        </div>
+
+        <div class="model-layout">
+          <PokemonDiagram
+            :types="store.work.types" :active-table="activeTable" :active-field="activeField"
+            :guided-fields="guideFrame?.fields"
+            :assessments="store.assessments" :validated-tables="store.validatedTables"
+            @select-table="selectTable" @select-field="selectField" @change-type="store.setType"
+          />
+          <aside class="config-panel" :aria-label="`Configuration de ${activeTable}`">
+            <header>
+              <p class="context-label">Configuration</p>
+              <h3>{{ activeTable }}</h3>
+            </header>
+            <div class="config-fields">
+              <div
+                v-for="field in activeFields" :key="fieldId(activeTable, field)" class="config-field"
+                :class="{ 'guide-field': guideFrame?.fields?.some(guideField => guideField.id === fieldId(activeTable, field)) ||
+                  (guideFrame?.table === activeTable && guideFrame.assignments?.some(assignment => assignment.name === field.name)) }"
+              >
+                <strong>{{ field.name }}</strong><small v-if="field.key">{{ field.key }}</small>
+                <DataTypePicker
+                  :label="`Type de ${field.name}`" :model-value="store.work.types[fieldId(activeTable, field)]"
+                  @update:model-value="store.setType(activeTable, field, $event)"
+                />
+              </div>
+            </div>
+          </aside>
+        </div>
+      </div>
+      <div v-show="modelTab === 'mcd'" id="types-mcd-panel" role="tabpanel" aria-labelledby="types-mcd-tab">
+        <header class="model-heading"><h2>Modèle conceptuel de données</h2></header>
+        <PokemonConceptualDiagram />
       </div>
     </section>
 
     <SimulatedRecords
+      v-show="modelTab === 'mld'"
       :key="simulationVersion" :table="activeTable" :guide-target="recordGuideTarget"
       @form-interaction="noteFormInteraction"
     />
 
-    <div class="reset-action">
+    <div v-show="modelTab === 'mld'" class="reset-action">
       <v-btn variant="text" color="error" prepend-icon="mdi-restart" @click="resetRequest = true">Réinitialiser l’activité</v-btn>
     </div>
 
@@ -163,6 +174,7 @@ import { useSettingsStore } from '@/stores/settingsStore'
 import { useTypesActivityStore } from '@/stores/typesActivityStore'
 import DataTypePicker from './DataTypePicker.vue'
 import GuidedTypes from './GuidedTypes.vue'
+import PokemonConceptualDiagram from './PokemonConceptualDiagram.vue'
 import PokemonDiagram from './PokemonDiagram.vue'
 import SimulatedRecords from './SimulatedRecords.vue'
 import TypeReference from './TypeReference.vue'
@@ -187,6 +199,7 @@ const canGuide = settings.published?.['4.1']?.guided_mode ?? false
 const canCorrect = ref(correctionAvailable('4.1', settings.published?.['4.1']))
 const correctionRequested = computed(() => route.name === 'activity' && route.query.corrige === '1')
 
+const modelTab = ref<'mld' | 'mcd'>('mld')
 const activeTable = ref<TableName>('Dresseur')
 const activeField = ref<string>()
 const help = ref<keyof typeof helpTitles>()
@@ -303,6 +316,7 @@ watch(guideFrame, frame => {
   background: var(--labo-surface);
   container: model-card / inline-size;
 }
+.model-tabs { margin-bottom: 12px; border-bottom: 1px solid var(--labo-line); }
 .model-heading { display: flex; justify-content: space-between; align-items: start; flex-wrap: wrap; gap: 10px; margin-bottom: 12px; }
 .model-heading h2 { font-size: 1.18rem; }
 .model-heading p { color: var(--labo-muted); font-size: .85rem; margin-top: 2px; }

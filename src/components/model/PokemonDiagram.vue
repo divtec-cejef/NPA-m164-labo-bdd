@@ -155,46 +155,11 @@ function typedCount (table: TableName) {
 }
 </script>
 
+<style scoped src="./pokemonDiagram.css"></style>
+
 <style scoped>
-.model-diagram {
-  min-width: 0;
-  container-type: inline-size;
-}
-
-.scroll-hint {
-  display: none;
-  margin-bottom: 6px;
-  color: var(--labo-muted);
-  font-size: .78rem;
-}
-
 @container (max-width: 745px) {
   .scroll-hint { display: block; }
-}
-
-.diagram-scroll {
-  overflow: auto;
-  border: 1px solid var(--labo-line);
-  border-radius: 10px;
-  background: radial-gradient(circle, var(--labo-diagram-dot) 1px, transparent 1.1px) var(--labo-diagram);
-  background-size: 18px 18px;
-}
-
-.diagram {
-  --gap: 24px;
-  --column: calc((100% - var(--gap) * 2) / 3);
-  --first-row: 19.3rem;
-  --second-row: calc(var(--first-row) + var(--gap));
-  --connector: #7999a9;
-  position: relative;
-  margin: 10px;
-  display: grid;
-  min-inline-size: 724px;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  grid-template-rows: var(--first-row) 9.2rem;
-  gap: var(--gap);
-  grid-template-areas: "Dresseur Individu Espece" "Attaque Attaque_Espece Element";
-  align-items: start;
 }
 
 .diagram-line {
@@ -263,28 +228,9 @@ function typedCount (table: TableName) {
   border-right: 2px solid var(--connector);
 }
 
-.model-table {
-  z-index: 1;
-  background: var(--labo-surface);
-  border: 1px solid var(--labo-control-line);
-  border-radius: 8px;
-  overflow: hidden;
-  box-shadow: 0 2px 5px #19394c12;
-}
-
 .model-table.active {
   border-color: var(--labo-accent);
   box-shadow: 0 0 0 2px #0a697526;
-}
-
-.model-table-header {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  min-height: 38px;
-  padding-inline: 9px;
-  background: var(--labo-panel);
-  color: var(--labo-ink);
 }
 
 .active .model-table-header {
@@ -310,11 +256,6 @@ function typedCount (table: TableName) {
   border-inline-start: 1px solid currentColor;
   white-space: nowrap;
   font-variant-numeric: tabular-nums;
-}
-
-.model-fields {
-  padding: 0;
-  list-style: none;
 }
 
 .model-field {
