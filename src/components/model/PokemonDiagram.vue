@@ -16,15 +16,23 @@
             >
               {{ table }}
             </button>
-            <small v-if="!readOnly" class="table-progress">
+            <small v-if="!readOnly && constraints" class="table-progress">
+              <v-icon v-if="validatedTables?.includes(table)" icon="mdi-check-circle" size="14" aria-label="Correcte" />
+              <v-icon v-else-if="assessments?.[table]" icon="mdi-alert-circle-outline" size="14" aria-label="À revoir" />
+              <v-icon v-else icon="mdi-minus-circle-outline" size="14" aria-label="Non contrôlée" />
+            </small>
+            <small v-else-if="!readOnly" class="table-progress">
               {{ typedCount(table) }}/{{ pokemonModel[table].length }}
               <v-icon v-if="validatedTables?.includes(table)" icon="mdi-check-circle" size="14" aria-label="Validée" />
             </small>
           </header>
           <ul class="model-fields">
-            <li v-for="{ field, id, type, feedback, guidedField, previewType } in tableFields[table]" :key="id">
-              <div v-if="readOnly" class="model-field">
-                <span v-if="field.key" class="field-key">{{ field.key }}</span>
+            <li v-for="{ field, id, type, feedback, guidedField, previewType, stereotype } in tableFields[table]" :key="id">
+              <div v-if="readOnly" class="model-field" :class="{ 'with-stereotypes': constraints }">
+                <span v-if="field.key || stereotype" class="field-markers">
+                  <span v-if="field.key" class="field-key">{{ constraints ? `«${field.key}»` : field.key }}</span>
+                  <span v-if="stereotype" class="field-key">«{{ stereotype }}»</span>
+                </span>
                 <span class="field-name">{{ field.name }}</span>
                 <code>{{ formatType(field.type) }}</code>
               </div>
@@ -39,11 +47,15 @@
                           'guided-field': guidedField,
                           'guided-structure': guidedField?.part === 'structure',
                           'guided-type': guidedField?.part === 'type',
+                          'with-stereotypes': constraints,
                         }"
-                        :aria-label="`${id}, ${field.key ? field.key + ', ' : ''}${previewType ? 'exemple de type ' + formatType(previewType) : type ? formatType(type) : 'sans type'}${feedback ? ', ' + feedbackStates[feedback.level].label : ''}`"
+                        :aria-label="`${id}, ${field.key ? field.key + ', ' : ''}${previewType ? 'exemple de type ' + formatType(previewType) : type ? formatType(type) : 'sans type'}${stereotype ? ', ' + stereotype : ''}${feedback ? ', ' + feedbackLabel(feedback.level) : ''}`"
                         @click="emit('select-field', table, field)"
                       >
-                        <span v-if="field.key" class="field-key">{{ field.key }}</span>
+                        <span v-if="field.key || stereotype" class="field-markers">
+                          <span v-if="field.key" class="field-key">{{ constraints ? `«${field.key}»` : field.key }}</span>
+                          <span v-if="stereotype" class="field-key">«{{ stereotype }}»</span>
+                        </span>
                         <span class="field-name">{{ field.name }}</span>
                         <code :class="{ 'guided-preview-type': previewType }" :title="previewType ? 'Exemple temporaire du tutoriel' : undefined">
                           {{ formatType(previewType ?? type) }}
@@ -65,12 +77,14 @@
                     <small v-if="field.reference">Référence {{ field.reference }}.{{ primaryField(field.reference)?.name }}</small>
                     <p v-if="feedback" class="popover-feedback" :class="feedback.level">
                       <v-icon :icon="feedbackStates[feedback.level].icon" size="16" aria-hidden="true" />
-                      {{ feedbackStates[feedback.level].label }} · {{ feedback.message }}
+                      {{ feedbackLabel(feedback.level) }} · {{ feedback.message }}
                     </p>
-                    <DataTypePicker
-                      class="mt-2" :label="`Type de ${field.name}`" :model-value="type"
-                      @update:model-value="emit('change-type', table, field, $event)"
-                    />
+                    <slot name="field-editor" :table="table" :field="field">
+                      <DataTypePicker
+                        class="mt-2" :label="`Type de ${field.name}`" :model-value="type"
+                        @update:model-value="emit('change-type', table, field, $event)"
+                      />
+                    </slot>
                   </div>
                 </template>
               </v-menu>
@@ -80,9 +94,9 @@
       </div>
     </div>
     <ul v-if="!readOnly" class="feedback-legend" aria-label="Légende du contrôle">
-      <li v-for="({ label, icon }, level) in feedbackStates" :key="level">
-        <v-icon class="feedback-icon" :class="level" :icon="icon" size="17" aria-hidden="true" />
-        {{ label }}
+      <li v-for="level in feedbackLevels" :key="level">
+        <v-icon class="feedback-icon" :class="level" :icon="feedbackStates[level].icon" size="17" aria-hidden="true" />
+        {{ feedbackLabel(level) }}
       </li>
     </ul>
     <details class="relations">
@@ -101,6 +115,8 @@
 import { computed, mergeProps } from 'vue'
 import type { FeedbackLevel, TableAssessment } from '@/activities/types/assessment'
 import type { GuidedField } from '@/activities/types/guided'
+import { constraintLabel } from '@/domain/constraints'
+import type { ModelConstraints } from '@/domain/constraints'
 import { formatType, typeParametersError } from '@/domain/dataTypes'
 import type { DataType } from '@/domain/dataTypes'
 import { fieldId, pokemonModel, primaryField, relationships, tableNames } from '@/domain/pokemonModel'
@@ -111,6 +127,7 @@ import DataTypePicker from './DataTypePicker.vue'
 
 const props = withDefaults(defineProps<{
   types?: ModelTypes
+  constraints?: ModelConstraints
   activeTable?: TableName
   activeField?: string
   guidedFields?: GuidedField[]
@@ -135,6 +152,11 @@ const feedbackStates: Record<FeedbackLevel, { label: string, icon: string }> = {
   warning: { label: 'Fonctionnel, à améliorer', icon: 'mdi-alert-outline' },
   blocked: { label: 'À revoir', icon: 'mdi-close-circle-outline' },
 }
+const feedbackLevels = computed<FeedbackLevel[]>(() => props.constraints ? ['adapted', 'blocked'] : ['adapted', 'warning', 'blocked'])
+
+function feedbackLabel (level: FeedbackLevel) {
+  return level === 'adapted' && props.constraints ? 'Correct' : feedbackStates[level].label
+}
 
 const tableFields = computed(() => Object.fromEntries(tableNames.map(table => [
   table,
@@ -146,7 +168,8 @@ const tableFields = computed(() => Object.fromEntries(tableNames.map(table => [
     const feedback = matchingError
       ? { level: 'blocked' as const, message: matchingError }
       : props.assessments?.[table]?.[field.name]
-    return { field, id, type: props.types[id], feedback: previewType ? undefined : feedback, guidedField, previewType }
+    const stereotype = constraintLabel(props.constraints?.[id])
+    return { field, id, type: props.types[id], feedback: previewType ? undefined : feedback, guidedField, previewType, stereotype }
   }),
 ])))
 
@@ -271,6 +294,8 @@ function typedCount (table: TableName) {
   font-size: .76rem;
 }
 
+.model-field.with-stereotypes { grid-template-columns: auto minmax(0, 1fr) auto 15px; }
+
 button.model-field:hover,
 .active-field {
   background: var(--labo-tint);
@@ -280,6 +305,7 @@ button.model-field:hover,
   outline-offset: -2px;
 }
 
+.field-markers { grid-column: 1; display: flex; gap: 2px; }
 .field-key {
   color: var(--labo-accent);
   background: var(--labo-tint);
@@ -289,6 +315,7 @@ button.model-field:hover,
   font-size: .66rem;
   font-weight: 750;
 }
+.model-field:not(.with-stereotypes) .field-key { width: 100%; }
 
 .field-name { grid-column: 2; font-weight: 620; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .model-field code { grid-column: 3; color: var(--labo-muted); font-size: .7rem; }

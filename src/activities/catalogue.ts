@@ -39,6 +39,10 @@ export type Activity = Course['activities'][number]
 
 export const activities: readonly Activity[] = courses.flatMap(course => [...course.activities])
 
+export function isInteractiveActivity (id: Activity['id']) {
+  return id === '4.1' || id === '4.2'
+}
+
 export function findCourse (id: unknown) {
   return courses.find(course => course.id === id)
 }

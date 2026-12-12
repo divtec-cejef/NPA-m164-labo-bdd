@@ -166,20 +166,7 @@ export const guidedSteps: GuidedStep[] = [
     title: 'À toi de jouer',
     frames: [
       {
-        text: 'Choisis une table à terminer. Observe les valeurs enregistrées et consulte la description des champs ou la fiche des types au besoin.',
-        target: 'model',
-      },
-    ],
-  },
-  {
-    title: 'Valider une table',
-    frames: [
-      {
-        text: 'Clique sur Contrôler cette table. Regarde les icônes dans le MLD, ouvre les explications des champs signalés et corrige les choix bloquants. Un choix fonctionnel avec avertissement permet de valider la table.',
-        target: 'assessment',
-      },
-      {
-        text: 'Pour terminer le tutoriel, valide au moins une table. Tu peux ensuite poursuivre l’exercice avec les autres tables pour obtenir un MLD entièrement validé.',
+        text: 'Choisis une table à terminer. Observe les valeurs enregistrées et consulte la description des champs ou la fiche des types au besoin. Puis clique sur « Contrôler toutes les tables ». Regarde les icônes dans le MLD, ouvre les explications des champs signalés et corrige les choix bloquants. Un choix fonctionnel avec avertissement permet de valider la table.',
         target: 'assessment',
       },
     ],

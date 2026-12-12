@@ -1,6 +1,6 @@
 # Architecture du Labo base de données — Module 164
 
-Le frontend fournit la navigation, la gestion des activités et le simulateur de l’activité 4.1. Les comportements attendus sont définis dans les [spécifications fonctionnelles](SPECIFICATIONS.md), les [fiches d’activité](docs/references/activites/) et le [modèle Pokémon pédagogique](docs/references/modeles/modele-pokemon.md).
+Le frontend fournit la navigation, la gestion des activités et le simulateur des activités 4.1 et 4.2. Les comportements attendus sont définis dans les [spécifications fonctionnelles](SPECIFICATIONS.md), les [fiches d’activité](docs/references/activites/) et le [modèle Pokémon pédagogique](docs/references/modeles/modele-pokemon.md).
 
 ## Référence technique
 
@@ -29,7 +29,7 @@ Le dépôt local `../2024-SFA-TTI-JS-Vue-Vuetify-Pokedex/` a été consulté en 
 
 Définir les stores avec `defineStore(id, () => { … })`, `ref` ou `reactive` pour l’état, `computed` pour les valeurs dérivées et des fonctions pour les actions. Retourner toutes les propriétés d’état du store ainsi que les getters et actions exposés.
 
-Le catalogue relie un identifiant stable, par exemple `4.1`, à son cours, à son écran et à son état de disponibilité. Une URL comme `/cours/4/activites/4.1` ouvre directement une activité. La navigation et le routeur appliquent la même règle pour les apprentis après chargement des réglages. Une activité masquée est absente du menu. Une activité visible et verrouillée reste affichée. Dans les deux cas, appliquer la restriction lors d’une nouvelle ouverture ou d’une actualisation. Le catalogue contient les neuf activités et leurs titres. La 4.1 ouvre l’espace de simulation. Les écrans limités au titre permettent de vérifier la navigation et l’aperçu formateur pendant la préparation.
+Le catalogue relie un identifiant stable, par exemple `4.1`, à son cours, à son écran et à son état de disponibilité. Une URL comme `/cours/4/activites/4.1` ouvre directement une activité. La navigation et le routeur appliquent la même règle pour les apprentis après chargement des réglages. Une activité masquée est absente du menu. Une activité visible et verrouillée reste affichée. Dans les deux cas, appliquer la restriction lors d’une nouvelle ouverture ou d’une actualisation. Le catalogue contient les neuf activités et leurs titres. La 4.1 et la 4.2 ouvrent chacune leur espace de simulation. Les écrans limités au titre permettent de vérifier la navigation et l’aperçu formateur pendant la préparation.
 
 ## Modèle et simulation
 
@@ -45,6 +45,8 @@ Sauvegarder par activité un document JSON versionné dans `localStorage`, avec 
 À l’initialisation ou à la réinitialisation de 4.2, utiliser le MLD typé de référence et les enregistrements de son scénario. Les deux activités sauvegardent leur progression et leurs enregistrements indépendamment.
 
 La 4.1 conserve sous `labo:activity:4.1` les types choisis, les enregistrements, les tables contrôlées, l’étape guidée et la vue atteinte dans cette étape. Les démonstrations du tutoriel utilisent des exemples temporaires et mettent en évidence les zones du simulateur. Les contrôles sont recalculés à partir des types restaurés. Les nombres qui demandent une représentation exacte sont conservés sous forme de chaînes numériques typées pour garantir une reprise sans perte de précision.
+
+La 4.2 conserve sous `labo:activity:4.2` les contraintes choisies, les enregistrements, les tables contrôlées et la position du tutoriel. Elle réutilise les diagrammes et le formulaire de la 4.1. Les essais temporaires appellent le même moteur de validation que le formulaire. Pour l’unicité, le simulateur compare les textes saisis à l’identique et applique la règle MySQL des NULL dans les index uniques.
 
 ## Réglages partagés et mode formateur
 

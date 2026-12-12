@@ -24,7 +24,7 @@ La phase de conception se termine sur un MLD complet. Le formateur distribue ens
 
 ## État du projet
 
-Le Labo propose la navigation des quatre cours et la gestion des réglages par le formateur. L’activité [4.1 — Attribuer les types de données](docs/references/activites/4.1-types-de-donnees.md) est disponible dans le cours 4 avec son MLD interactif et ses données simulées. Les huit autres activités affichent « À venir ». Les activités 1.1 et 4.2 sont spécifiées.
+Le Labo propose la navigation des quatre cours et la gestion des réglages par le formateur. Le cours 4 comprend les activités [4.1 — Attribuer les types de données](docs/references/activites/4.1-types-de-donnees.md) et [4.2 — Attribuer les contraintes](docs/references/activites/4.2-contraintes.md), avec le MCD Pokémon, un MLD interactif et leurs données simulées. Les sept autres activités affichent « À venir ». L’activité 1.1 est spécifiée.
 
 ## Technologies
 
@@ -39,7 +39,7 @@ npm ci
 npm run dev
 ```
 
-L’application s’ouvre côté apprenti. Pour accéder au mode formateur, cliquer sur l’engrenage et se connecter avec un compte autorisé. `npm run typecheck` vérifie le typage. `npm run build` vérifie le typage et produit le dossier `dist/`.
+L’application s’ouvre côté apprenti. Pour accéder au mode formateur, cliquer sur l’engrenage et se connecter avec un compte autorisé. `npm test` vérifie la simulation des contraintes, le contrôle métier et la restauration locale de la 4.2. `npm run typecheck` vérifie le typage. `npm run build` vérifie le typage et produit le dossier `dist/`.
 
 ### Configurer Supabase et le compte formateur
 

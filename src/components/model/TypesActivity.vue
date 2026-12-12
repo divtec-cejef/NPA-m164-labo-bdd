@@ -1,5 +1,5 @@
 <template>
-  <div class="types-activity">
+  <div class="model-activity">
     <div class="activity-toolbar">
       <div v-if="canGuide" class="mode-switch" role="group" aria-label="Mode d’apprentissage">
         <button type="button" :aria-pressed="mode === 'free'" @click="mode = 'free'">Exploration libre</button>
@@ -25,7 +25,7 @@
     </v-alert>
     <GuidedTypes v-if="guideFrame" />
     <v-alert v-if="mode === 'guided' && store.work.guided.finished" type="success" variant="tonal" density="compact">
-      Tutoriel terminé. Tu peux poursuivre l’exercice en contrôlant les autres tables.
+      Tutoriel terminé. Tu peux poursuivre l’exercice et contrôler les tables.
     </v-alert>
     <v-alert v-if="validatedAll" type="success" variant="tonal" density="compact">
       Les six tables sont validées. Le MLD ci-dessous affiche les types que tu as choisis.
@@ -95,6 +95,8 @@
     <SimulatedRecords
       v-show="modelTab === 'mld'"
       :key="simulationVersion" :table="activeTable" :guide-target="recordGuideTarget"
+      :types="store.work.types" :records="store.work.records"
+      :save-record="store.saveRecord" :remove-record="store.removeRecord" :reset-records="store.resetRecords"
       @form-interaction="noteFormInteraction"
     />
 
@@ -197,7 +199,7 @@ const store = useTypesActivityStore()
 // Les choix publiés s’appliquent à l’ouverture suivante de l’activité.
 const canGuide = settings.published?.['4.1']?.guided_mode ?? false
 const canCorrect = ref(correctionAvailable('4.1', settings.published?.['4.1']))
-const correctionRequested = computed(() => route.name === 'activity' && route.query.corrige === '1')
+const correctionRequested = computed(() => route.name === 'activity' && route.params.activityId === '4.1' && route.query.corrige === '1')
 
 const modelTab = ref<'mld' | 'mcd'>('mld')
 const activeTable = ref<TableName>('Dresseur')
@@ -292,76 +294,13 @@ watch(guideFrame, frame => {
 }, { immediate: true })
 </script>
 
+<style scoped src="./modelActivity.css"></style>
+
 <style scoped>
-.types-activity { min-width: 0; display: grid; gap: 15px; }
-.activity-toolbar, .toolbar-actions, .assessment-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-.activity-toolbar { justify-content: space-between; }
-.mode-switch {
-  display: inline-flex;
-  flex-wrap: wrap;
-  gap: 2px;
-  padding: 3px;
-  border: 1px solid var(--labo-line);
-  border-radius: 8px;
-  background: var(--labo-panel);
-}
-.mode-switch button { padding: 5px 9px; border-radius: 5px; font-size: .83rem; font-weight: 650; }
-.mode-switch [aria-pressed="true"] { color: var(--labo-on-accent); background: var(--labo-accent); }
-.toolbar-actions .v-btn { letter-spacing: 0; }
-.workspace-card {
-  min-width: 0;
-  padding: clamp(14px, 2vw, 20px);
-  border: 1px solid var(--labo-line);
-  border-radius: 11px;
-  background: var(--labo-surface);
-  container: model-card / inline-size;
-}
-.model-tabs { margin-bottom: 12px; border-bottom: 1px solid var(--labo-line); }
-.model-heading { display: flex; justify-content: space-between; align-items: start; flex-wrap: wrap; gap: 10px; margin-bottom: 12px; }
-.model-heading h2 { font-size: 1.18rem; }
-.model-heading p { color: var(--labo-muted); font-size: .85rem; margin-top: 2px; }
-.progress-copy {
-  display: grid;
-  grid-template-columns: auto auto;
-  align-items: baseline;
-  gap: 0 5px;
-  font-size: .77rem;
-  color: var(--labo-muted);
-}
-.progress-copy strong { color: var(--labo-accent); font-size: .96rem; }
-.progress-copy span { grid-column: 1 / -1; }
-.assessment-actions { margin-bottom: 12px; }
-.guide-focus { border-color: var(--labo-accent); }
-.guide-assessment { padding: 8px; border: 1px solid var(--labo-control-line); border-radius: 6px; background: var(--labo-guide); }
-.model-layout { display: grid; grid-template-columns: minmax(0, 1fr); align-items: start; gap: 14px; }
-
-@container model-card (min-width: 875px) {
-  .model-layout { grid-template-columns: minmax(0, 1fr) clamp(215px, 22%, 245px); }
-  .config-fields { max-height: 340px; overflow-y: auto; }
-}
-
-.config-panel {
-  min-width: 0;
-  border: 1px solid var(--labo-line);
-  border-radius: 9px;
-  background: var(--labo-surface);
-}
-
-.config-panel header { padding: 8px 11px; background: var(--labo-panel); border-radius: 8px 8px 0 0; }
-.config-panel header h3 { font-size: .95rem; }
-.config-fields { padding: 0 11px; }
-.config-field { padding-block: 8px; border-bottom: 1px solid var(--labo-line); font-size: .82rem; }
-.config-field:last-child { border-bottom: 0; }
-.config-field.guide-field { background: var(--labo-tint); }
-.config-field strong { display: inline-block; margin-bottom: 4px; }
-.config-field small { margin-inline-start: 6px; color: var(--labo-muted); }
-.help-title { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .help-content { overflow: auto; }
 .help-list > div { padding: 9px 0; border-bottom: 1px solid var(--labo-line); }
 .help-list dt { font-weight: 700; }
 .help-list dd { color: var(--labo-muted); }
 .description-select { display: flex; gap: 8px; align-items: center; font-weight: 700; }
 .description-select select { appearance: auto; padding: 5px 8px; border: 1px solid var(--labo-control-line); border-radius: 6px; }
-.reset-action { justify-self: end; }
-.resume-guided { justify-self: start; }
 </style>

@@ -1,0 +1,27 @@
+.guided {
+  padding: 16px;
+  border: 1px solid var(--labo-line);
+  border-radius: 11px;
+  background: var(--labo-guide);
+}
+.guided header, .guided-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; }
+.guided h2 { font-size: 1.1rem; }
+.guided > p { font-size: .92rem; }
+.guided-actions { justify-content: flex-end; margin-top: 12px; }
+.guided-steps {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: 14px;
+  row-gap: 4px;
+  margin: 6px 0 8px;
+  padding: 0;
+  list-style: none;
+}
+.guided-steps li { color: var(--labo-muted); font-size: .78rem; white-space: nowrap; }
+.guided-steps .complete { color: var(--labo-accent); }
+.guided-steps [aria-current="step"] {
+  color: var(--labo-accent);
+  font-weight: 750;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}

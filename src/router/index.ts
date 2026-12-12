@@ -1,5 +1,5 @@
 import { createRouter, createWebHistory } from 'vue-router'
-import { findActivity, findCourse } from '@/activities/catalogue'
+import { findActivity, findCourse, isInteractiveActivity } from '@/activities/catalogue'
 import { activityAccess } from '@/activities/settings'
 import ActivityPage from '@/pages/ActivityPage.vue'
 import CoursePage from '@/pages/CoursePage.vue'
@@ -52,7 +52,7 @@ router.beforeEach(async (to, from) => {
   if (!activity) return { name: 'not-found' }
   // Fermer le corrigé conserve l’accès de l’activité déjà ouverte.
   if (to.path === from.path && from.query.corrige === '1' && to.query.corrige === undefined) return
-  if (auth.isInstructor && activity.id !== '4.1') return
+  if (auth.isInstructor && !isInteractiveActivity(activity.id)) return
 
   const settings = useSettingsStore()
   const loaded = await settings.refresh()

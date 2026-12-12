@@ -1,10 +1,10 @@
 import { guidedSteps } from '@/activities/types/guided'
 import { typeNames } from '@/domain/dataTypes'
-import type { CellValue, DataType } from '@/domain/dataTypes'
+import type { DataType } from '@/domain/dataTypes'
 import { fieldId, pokemonModel, tableNames } from '@/domain/pokemonModel'
 import type { TableName } from '@/domain/pokemonModel'
-import { recordsRespectKeys } from '@/domain/records'
-import type { ModelTypes, RecordsByTable, SimulatedRecord } from '@/domain/records'
+import type { ModelTypes, RecordsByTable } from '@/domain/records'
+import { isObject, isSavedRecords } from './savedRecords'
 
 const STORAGE_KEY = 'labo:activity:4.1'
 const VERSION = 2
@@ -25,32 +25,18 @@ export interface TypesWork {
   guided: { step: number, frame: number, formInteracted?: boolean, finished?: boolean }
 }
 
-function isObject (value: unknown): value is Record<string, unknown> {
-  return Boolean(value && typeof value === 'object' && !Array.isArray(value))
-}
-
 function isDataType (value: unknown): value is DataType {
   if (!isObject(value) || !typeNames.some(name => name === value.name)) return false
   return Object.keys(value).every(key => key === 'name' ||
     (['length', 'precision', 'scale'].includes(key) && Number.isFinite(value[key])))
 }
 
-function isCell (value: unknown): value is CellValue {
-  return value === null || typeof value === 'string' || typeof value === 'boolean' || Number.isSafeInteger(value) ||
-    (isObject(value) && Object.keys(value).length === 1 && typeof value.numeric === 'string' &&
-      /^-?\d+(?:\.\d+)?$/.test(value.numeric))
-}
-
-function isRow (value: unknown, table: TableName): value is SimulatedRecord {
-  if (!isObject(value) || typeof value.id !== 'number' || !Number.isSafeInteger(value.id) || value.id < 1) return false
-  const { values } = value
-  return isObject(values) && Object.keys(values).length === pokemonModel[table].length &&
-    pokemonModel[table].every(field => Object.hasOwn(values, field.name) && isCell(values[field.name]))
-}
-
 function readGuidedProgress (guided: unknown, legacy: boolean): TypesWork['guided'] | undefined {
   if (!isObject(guided) || typeof guided.step !== 'number' || !Number.isInteger(guided.step)) return
-  const step = guidedSteps[guided.step]
+  // L’ancienne étape 8 est maintenant incluse dans l’étape 7.
+  const mergingFinalStep = guided.step === guidedSteps.length
+  const stepIndex = mergingFinalStep ? guided.step - 1 : guided.step
+  const step = guidedSteps[stepIndex]
   if (!step || (guided.finished !== undefined && typeof guided.finished !== 'boolean') ||
     (guided.formInteracted !== undefined && typeof guided.formInteracted !== 'boolean')) return
   // Les anciennes sauvegardes indiquaient seulement si l’explication de l’étape avait été révélée.
@@ -59,9 +45,10 @@ function readGuidedProgress (guided: unknown, legacy: boolean): TypesWork['guide
     : guided.frame
   if (typeof savedFrame !== 'number' || !Number.isInteger(savedFrame) || savedFrame < 0) return
   const mapping = legacy ? legacyFrames[guided.step] : undefined
-  const frame = mapping ? mapping[savedFrame] : savedFrame
+  if (mergingFinalStep && savedFrame > 1) return
+  const frame = mergingFinalStep ? 0 : mapping ? mapping[savedFrame] : savedFrame
   if (frame === undefined || frame >= step.frames.length) return
-  return { step: guided.step, frame, formInteracted: guided.formInteracted, finished: guided.finished }
+  return { step: stepIndex, frame, formInteracted: guided.formInteracted, finished: guided.finished }
 }
 
 function isWork (value: unknown): value is Omit<TypesWork, 'guided'> & { guided: unknown } {
@@ -71,12 +58,7 @@ function isWork (value: unknown): value is Omit<TypesWork, 'guided'> & { guided:
   const validFields = tableNames.flatMap(table => pokemonModel[table].map(field => fieldId(table, field)))
   if (!Object.entries(types).every(([key, type]) => validFields.includes(key) && isDataType(type))) return false
   if (!checked.every(table => tableNames.includes(table))) return false
-  if (!tableNames.every(table => {
-    const rows = records[table]
-    return Array.isArray(rows) && rows.every(row => isRow(row, table)) &&
-      new Set(rows.map(row => row.id)).size === rows.length
-  })) return false
-  return recordsRespectKeys(records as RecordsByTable)
+  return isSavedRecords(records)
 }
 
 export function loadTypesWork (): { work?: TypesWork, error?: string } {

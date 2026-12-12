@@ -50,7 +50,7 @@ L'espace de travail présente le titre, les consignes utiles, le simulateur et l
 | 3 | 3.3 — Transformer un MCD en MLD | Construire des clés dans un MLD et tester les choix avec des missions métier et des saisies. | À détailler |
 | 3 | 3.4 — Découvrir les tables associatives | Comparer une FK de chaque côté et une table associative sur les mêmes missions N:N. | À détailler |
 | 4 | 4.1 — Attribuer les types de données | Compléter le MLD simplifié avec les types et paramètres, expérimenter et contrôler les tables. | [Implémentée](docs/references/activites/4.1-types-de-donnees.md) |
-| 4 | 4.2 — Attribuer les contraintes | Compléter le MLD typé avec les contraintes, expérimenter et contrôler les tables. | [Spécifiée, prioritaire](docs/references/activites/4.2-contraintes.md) |
+| 4 | 4.2 — Attribuer les contraintes | Compléter le MLD typé avec les contraintes, expérimenter et contrôler les tables. | [Implémentée](docs/references/activites/4.2-contraintes.md) |
 
 Utiliser les neuf entrées du catalogue pour préparer la navigation et les lignes de gestion du formateur. Un écran limité au titre peut servir à vérifier le squelette et les réglages, avec un état « À venir » tant que l’exercice est en préparation. Les six activités à détailler restent au stade de l’intention pédagogique. Les activités 4.1 et 4.2 sont prévues au cours 4, après les PK/FK du cours 3. Chacune démarre indépendamment à partir du modèle de référence.
 
@@ -62,7 +62,7 @@ Accès direct au simulateur, sans étapes imposées. L'utilisateur manipule le m
 
 ### Découverte guidée
 
-Même simulateur et mêmes données, enrichis d'un scénario pas à pas : question, manipulation, observation, révélation progressive et explication. Prévoir précédent, suivant, indication de progression et possibilité de recommencer. Les actions exigées par une étape sont définies dans sa spécification ; ne pas imposer une évaluation automatique des réponses libres. Une étape ne doit pas révéler une notion ou une solution avant le moment prévu. En 4.1, des repères textuels indiquent les étapes et distinguent l’étape active. Le bouton Suivant fait défiler les explications et attend les manipulations demandées dans la table Dresseur. Le tutoriel se termine après la validation d’une table.
+Même simulateur et mêmes données, enrichis d'un scénario pas à pas : question, manipulation, observation, révélation progressive et explication. Prévoir précédent, suivant, indication de progression et possibilité de recommencer. Les actions exigées par une étape sont définies dans sa spécification ; ne pas imposer une évaluation automatique des réponses libres. Une étape ne doit pas révéler une notion ou une solution avant le moment prévu. En 4.1, des repères textuels indiquent les étapes et distinguent l’étape active. Le bouton Suivant fait défiler les explications et attend les manipulations demandées dans la table Dresseur. Le bouton « Terminer le tutoriel » apparaît à l’étape 7 des deux guides.
 
 ### Disponibilité et mode initial
 
@@ -105,13 +105,13 @@ Le MCD de référence est distinct du MLD construit et des enregistrements. Dans
 Pour les activités 4.1 et 4.2, et comme principe réutilisable lorsqu'il convient aux autres activités :
 
 - Le MLD interactif est l'espace principal, en haut. Afficher les tables, champs, clés, relations et propriétés pertinentes selon les conventions. Identifier clairement la table active.
-- Cliquer sur le nom d'une table sélectionne celle-ci et ouvre un panneau de configuration latéral escamotable. Cliquer sur un champ ouvre un éditeur contextuel compact pour modifier directement sa propriété. Les deux méthodes partagent le même état, sans dupliquer visuellement deux éditeurs principaux. Fermer le panneau ne change pas la sélection ni les données.
+- Cliquer sur le nom d'une table sélectionne celle-ci et actualise le panneau de configuration. Cliquer sur un champ ouvre un éditeur contextuel compact pour modifier directement sa propriété. Les deux méthodes partagent le même état, sans dupliquer visuellement deux éditeurs principaux.
 - En dessous du MLD : formulaire de la seule table sélectionnée, puis ses seuls enregistrements. Le changement de table actualise ces espaces sans effacer les données des autres tables. Aucun grand formulaire regroupant l'ensemble du modèle.
 - Fiche de référence, besoins métier et contrôle de la table sont accessibles à proximité. La fiche d'aide n'affiche pas directement les réponses de l'exercice.
 
-En 4.1, le panneau de configuration reste visible. Le MLD occupe toute la largeur disponible, suivi du formulaire d’application de la table active et de ses données enregistrées en base de données. Le glossaire donne le sens des champs. Les données d’exemple permettent d’en observer les valeurs. Seules les propriétés de type et leurs paramètres sont éditables en 4.1. En 4.2, seules les contraintes supplémentaires sont éditables. Les noms, relations et clés préexistants restent fixes. Les exceptions et choix propres à une activité sont définis dans son fichier.
+En 4.1 et en 4.2, le panneau de configuration de la table active est toujours affiché dans l’onglet MLD. Le MLD occupe toute la largeur disponible, suivi du formulaire d’application de la table active et de ses données enregistrées en base de données. Le glossaire donne le sens des champs. Les données d’exemple permettent d’en observer les valeurs. Seules les propriétés de type et leurs paramètres sont éditables en 4.1. En 4.2, seules les contraintes supplémentaires sont éditables. Les noms, relations et clés préexistants restent fixes. Les exceptions et choix propres à une activité sont définis dans son fichier.
 
-En 4.1, le MLD est l’onglet actif à l’ouverture. L’onglet MCD donne accès au schéma conceptuel de référence et à ses cardinalités pendant l’exercice.
+Les deux activités présentent les onglets MCD puis MLD et s’ouvrent sur le MLD. Le MCD reste consultable pendant l’exercice.
 
 ## 9. Formulaires et enregistrements simulés
 

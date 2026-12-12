@@ -1,5 +1,7 @@
-import { cellKey, formatType, parseInput, typeParametersError, valueError } from './dataTypes'
+import { cellKey, formatType, isIntegerType, parseInput, typeParametersError, valueError } from './dataTypes'
 import type { CellValue, DataType } from './dataTypes'
+import { constraintErrors } from './constraints'
+import type { ModelConstraints } from './constraints'
 import { fieldId, pokemonModel, primaryField, relationships, tableNames } from './pokemonModel'
 import type { ModelField, TableName } from './pokemonModel'
 
@@ -62,23 +64,25 @@ function fieldValueError (
   return ''
 }
 
-export function recordErrors (table: TableName, record: SimulatedRecord, types: ModelTypes, records: RecordsByTable) {
+export function recordErrors (
+  table: TableName, record: SimulatedRecord, types: ModelTypes, records: RecordsByTable, constraints?: ModelConstraints,
+) {
   const errors: Record<string, string> = {}
   for (const field of pokemonModel[table]) {
     const error = fieldValueError(table, field, record.values[field.name], types, records)
     if (error) errors[field.name] = error
   }
-  return errors
+  return constraints ? { ...constraintErrors(table, record, records[table], constraints), ...errors } : errors
 }
 
 export function tableHasCompleteTypes (table: TableName, types: ModelTypes) {
   return pokemonModel[table].every(field => !typeParametersError(types[fieldId(table, field)]))
 }
 
-type SaveResult = { success: true, record: SimulatedRecord } | { success: false, errors: Record<string, string> }
+export type SaveResult = { success: true, record: SimulatedRecord } | { success: false, errors: Record<string, string> }
 
 export function buildRecord (
-  table: TableName, input: RecordInput, types: ModelTypes, records: RecordsByTable, edited?: SimulatedRecord,
+  table: TableName, input: RecordInput, types: ModelTypes, records: RecordsByTable, edited?: SimulatedRecord, constraints?: ModelConstraints,
 ): SaveResult {
   const id = edited?.id ?? Math.max(0, ...records[table].map(row => row.id)) + 1
   const values: SimulatedRecord['values'] = {}
@@ -105,9 +109,12 @@ export function buildRecord (
         else value = match.value
       }
     } else if (entry && !entry.isNull) {
-      const parsed = parseInput(type, entry.raw)
-      value = parsed.value
-      error = parsed.error
+      const emptyNumber = constraints && entry.raw === '' && (isIntegerType(type.name) || type.name === 'NUMERIC')
+      if (!emptyNumber) {
+        const parsed = parseInput(type, entry.raw)
+        value = parsed.value
+        error = parsed.error
+      }
     }
     values[field.name] = value
     error ||= fieldValueError(table, field, value, types, records)
@@ -122,7 +129,34 @@ export function buildRecord (
     }
     return { success: false, errors }
   }
-  return { success: true, record: { id, values } }
+  const record = { id, values }
+  const violations = constraints ? constraintErrors(table, record, records[table], constraints) : {}
+  if (Object.keys(violations).length) return { success: false, errors: violations }
+  return { success: true, record }
+}
+
+export function saveSimulatedRecord (
+  table: TableName, input: RecordInput, types: ModelTypes, records: RecordsByTable, editedId?: number, constraints?: ModelConstraints,
+): SaveResult {
+  const edited = records[table].find(row => row.id === editedId)
+  if (editedId !== undefined && !edited) return { success: false, errors: { record: 'Cet enregistrement n’existe plus.' } }
+  const result = buildRecord(table, input, types, records, edited, constraints)
+  if (result.success) {
+    records[table] = edited
+      ? records[table].map(row => row.id === editedId ? result.record : row)
+      : [...records[table], result.record]
+  }
+  return result
+}
+
+export function replaceSimulatedRecords (table: TableName, replacement: SimulatedRecord[], records: RecordsByTable) {
+  const reference = referenceLost(table, replacement, records)
+  if (reference?.table === table) {
+    return `Les données d’exemple de ${table} utilisent une clé absente de ${reference.target} (${reference.field.name}).`
+  }
+  if (reference) return `Une ligne de ${reference.table} utilise encore une clé de ${table} (${reference.field.name}).`
+  records[table] = replacement
+  return ''
 }
 
 export function referenceLost (table: TableName, replacement: SimulatedRecord[], records: RecordsByTable) {

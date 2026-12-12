@@ -63,14 +63,11 @@
       </v-table>
     </div>
 
-    <p v-if="store.lastGuidedFrame" class="finish-status" role="status">
-      {{ store.validatedTables.length ? `Table validée · ${store.validatedTables[0]}` : 'Le bouton de fin s’active dès qu’une table est validée.' }}
-    </p>
     <p v-if="store.guidedBlock" class="guided-requirement" role="status">{{ store.guidedBlock }}</p>
     <footer class="guided-actions">
       <v-btn variant="text" prepend-icon="mdi-chevron-left" :disabled="atStart" @click="store.moveGuided(-1)">Précédent</v-btn>
       <v-btn v-if="!store.lastGuidedFrame" color="primary" :disabled="!!store.guidedBlock" append-icon="mdi-chevron-right" @click="store.moveGuided(1)">Suivant</v-btn>
-      <v-btn v-else color="primary" :disabled="store.validatedTables.length === 0" @click="store.finishGuided()">Terminer le tutoriel</v-btn>
+      <v-btn v-else color="primary" @click="store.finishGuided()">Terminer le tutoriel</v-btn>
     </footer>
   </section>
 </template>
@@ -96,34 +93,9 @@ const results = computed(() => example.value?.kind === 'values' ? example.value.
 })) : [])
 </script>
 
+<style scoped src="./guidedActivity.css"></style>
+
 <style scoped>
-.guided {
-  padding: 16px;
-  border: 1px solid var(--labo-line);
-  border-radius: 11px;
-  background: var(--labo-guide);
-}
-.guided header, .guided-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; }
-.guided h2 { font-size: 1.1rem; }
-.guided > p { font-size: .92rem; }
-.guided-actions { justify-content: flex-end; margin-top: 12px; }
-.guided-steps {
-  display: flex;
-  flex-wrap: wrap;
-  column-gap: 14px;
-  row-gap: 4px;
-  margin: 6px 0 8px;
-  padding: 0;
-  list-style: none;
-}
-.guided-steps li { color: var(--labo-muted); font-size: .78rem; white-space: nowrap; }
-.guided-steps .complete { color: var(--labo-accent); }
-.guided-steps [aria-current="step"] {
-  color: var(--labo-accent);
-  font-weight: 750;
-  text-decoration: underline;
-  text-underline-offset: 3px;
-}
 .guided-assignments { margin: 8px 0 0 20px; font-size: .9rem; }
 .guided-note, .guided-requirement {
   margin-top: 10px;
@@ -150,5 +122,4 @@ const results = computed(() => example.value?.kind === 'values' ? example.value.
 .example-output { flex-basis: 100%; font-weight: 600; margin-top: 4px; }
 .accepted { color: var(--labo-success); }
 .refused { color: var(--labo-error); }
-.finish-status { margin-top: 10px; }
 </style>

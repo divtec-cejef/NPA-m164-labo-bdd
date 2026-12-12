@@ -31,7 +31,7 @@
               <v-icon icon="mdi-lock-outline" size="17" /> Verrouillée
             </span>
             <span v-else class="activity-status">
-              {{ activity.id === '4.1' ? 'Ouvrir' : 'À venir' }} <v-icon icon="mdi-arrow-right" size="19" />
+              {{ isInteractiveActivity(activity.id) ? 'Ouvrir' : 'À venir' }} <v-icon icon="mdi-arrow-right" size="19" />
             </span>
           </component>
         </li>
@@ -44,7 +44,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { RouterLink, useRoute } from 'vue-router'
-import { findCourse } from '@/activities/catalogue'
+import { findCourse, isInteractiveActivity } from '@/activities/catalogue'
 import { activityAccess } from '@/activities/settings'
 import { useAuthStore } from '@/stores/authStore'
 import { useSettingsStore } from '@/stores/settingsStore'

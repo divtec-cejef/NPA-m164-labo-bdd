@@ -13,10 +13,11 @@
       </p>
       <p v-if="!ready" id="form-readiness" class="form-note">Définis un type complet pour chaque champ de cette table afin d’activer l’enregistrement.</p>
       <p v-else class="form-note">Les valeurs sont vérifiées selon les types choisis. La base de données génère automatiquement les identifiants simples.</p>
+      <p v-if="constraints" class="form-note">* Champ obligatoire. Pour du texte, coche NULL pour indiquer une absence. Un texte vide est une chaîne vide. Une saisie numérique vide correspond à NULL.</p>
       <div class="record-fields">
         <div v-for="field in fields" :key="field.name" class="record-field">
           <label :for="`record-${field.name}`">
-            <span>{{ field.name }}</span> <code>{{ formatType(types[fieldId(table, field)]) }}</code>
+            <span>{{ field.name }}{{ constraints && required(field) ? ' *' : '' }}</span> <code>{{ formatType(types[fieldId(table, field)]) }}</code>
           </label>
           <div v-if="field.key === 'PK'" :id="`record-${field.name}`" class="generated-value">
             {{ editing ? formatCell(editing.values[field.name]) : 'Généré à l’enregistrement' }}
@@ -25,9 +26,9 @@
             v-else-if="field.reference"
             :id="`record-${field.name}`"
             v-model="input[field.name].raw"
-            :aria-invalid="!!errors[field.name]"
+            :aria-invalid="!!errors[field.name]" :aria-required="constraints ? required(field) : undefined"
           >
-            <option value="">{{ field.key === 'PFK' ? 'Choisir une référence' : 'NULL · aucune référence' }}</option>
+            <option value="" :disabled="!!constraints && required(field)">{{ field.key === 'PFK' || (constraints && required(field)) ? 'Choisir une référence' : 'NULL · aucune référence' }}</option>
             <option v-if="missingOption(field)" :value="input[field.name].raw" disabled>Référence indisponible</option>
             <option v-for="option in options(field)" :key="option.key" :value="option.key">
               {{ formatCell(option.value) }}{{ option.label ? ` · ${option.label}` : '' }}
@@ -49,6 +50,7 @@
               :inputmode="editorInputMode(types[fieldId(table, field)])"
               :placeholder="types[fieldId(table, field)] ? undefined : 'Type à définir'"
               :disabled="input[field.name].isNull || !types[fieldId(table, field)]"
+              :aria-required="constraints ? required(field) : undefined"
               :aria-invalid="!!errors[field.name]"
             >
             <label class="null-choice">
@@ -77,7 +79,10 @@
       </header>
       <p v-if="message" class="form-note" :class="{ 'field-error': operationFailed }" :role="operationFailed ? 'alert' : 'status'">{{ message }}</p>
       <p v-if="!records[table].length" class="form-note">Aucun enregistrement dans cette table.</p>
-      <v-table v-else density="compact" class="records-table">
+      <p v-if="constraints && displayedRows.some(row => Object.keys(row.errors).length)" class="form-note field-error" role="status">
+        Des données sont incompatibles avec le modèle courant. Les valeurs sont conservées et les champs concernés sont signalés.
+      </p>
+      <v-table v-if="records[table].length" density="compact" class="records-table">
         <caption class="sr-only">Enregistrements de {{ table }}</caption>
         <thead>
           <tr>
@@ -116,22 +121,28 @@
 
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
+import type { ModelConstraints } from '@/domain/constraints'
 import { cellKey, editorInputMode, editorInputType, formatCell, formatType, inputValue } from '@/domain/dataTypes'
 import { fieldId, pokemonModel } from '@/domain/pokemonModel'
 import type { ModelField, TableName } from '@/domain/pokemonModel'
 import { recordErrors, referenceOptions, tableHasCompleteTypes } from '@/domain/records'
-import type { RecordInput, SimulatedRecord } from '@/domain/records'
-import { useTypesActivityStore } from '@/stores/typesActivityStore'
+import type { ModelTypes, RecordInput, RecordsByTable, SaveResult, SimulatedRecord } from '@/domain/records'
 
-const props = defineProps<{ table: TableName, guideTarget?: 'form' | 'records' }>()
+const props = defineProps<{
+  table: TableName
+  guideTarget?: 'form' | 'records'
+  types: ModelTypes
+  records: RecordsByTable
+  constraints?: ModelConstraints
+  saveRecord: (table: TableName, input: RecordInput, editedId?: number) => SaveResult
+  removeRecord: (table: TableName, id: number) => string
+  resetRecords: (table: TableName) => string
+}>()
 const emit = defineEmits<{ 'form-interaction': [] }>()
-const store = useTypesActivityStore()
-const types = computed(() => store.work.types)
-const records = computed(() => store.work.records)
 const fields = computed(() => pokemonModel[props.table])
-const ready = computed(() => tableHasCompleteTypes(props.table, types.value))
-const displayedRows = computed(() => records.value[props.table].map(row => ({
-  ...row, errors: recordErrors(props.table, row, types.value, records.value),
+const ready = computed(() => tableHasCompleteTypes(props.table, props.types))
+const displayedRows = computed(() => props.records[props.table].map(row => ({
+  ...row, errors: recordErrors(props.table, row, props.types, props.records, props.constraints),
 })))
 
 const editing = ref<SimulatedRecord>()
@@ -142,7 +153,11 @@ const operationFailed = ref(false)
 const confirmAction = ref<{ kind: 'delete', id: number } | { kind: 'reset' }>()
 
 function options (field: ModelField) {
-  return field.reference ? referenceOptions(records.value, field.reference) : []
+  return field.reference ? referenceOptions(props.records, field.reference) : []
+}
+
+function required (field: ModelField) {
+  return field.key === 'PK' || field.key === 'PFK' || props.constraints?.[fieldId(props.table, field)]?.required === true
 }
 
 function missingOption (field: ModelField) {
@@ -175,7 +190,7 @@ function noteInput (event: Event) {
 
 function save () {
   emit('form-interaction')
-  const result = store.saveRecord(props.table, input.value, editing.value?.id)
+  const result = props.saveRecord(props.table, input.value, editing.value?.id)
   message.value = ''
   if (!result.success) {
     errors.value = result.errors
@@ -190,8 +205,8 @@ function applyConfirmation () {
   const action = confirmAction.value
   if (!action) return
   const error = action.kind === 'delete'
-    ? store.removeRecord(props.table, action.id)
-    : store.resetRecords(props.table)
+    ? props.removeRecord(props.table, action.id)
+    : props.resetRecords(props.table)
   confirmAction.value = undefined
   operationFailed.value = Boolean(error)
   message.value = error || (action.kind === 'delete' ? 'Enregistrement supprimé.' : 'Données d’exemple restaurées.')
@@ -204,7 +219,7 @@ watch(() => props.table, () => {
   startNew()
 }, { immediate: true })
 
-watch(types, () => { errors.value = {} })
+watch([() => props.types, () => props.constraints], () => { errors.value = {} })
 </script>
 
 <style scoped>

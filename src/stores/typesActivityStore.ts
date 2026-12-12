@@ -8,7 +8,7 @@ import { isIntegerType, typeParametersError } from '@/domain/dataTypes'
 import type { DataType } from '@/domain/dataTypes'
 import { fieldId, tableNames } from '@/domain/pokemonModel'
 import type { ModelField, TableName } from '@/domain/pokemonModel'
-import { buildRecord, referenceLost } from '@/domain/records'
+import { replaceSimulatedRecords, saveSimulatedRecord } from '@/domain/records'
 import type { RecordInput } from '@/domain/records'
 import { loadTypesWork, saveTypesWork } from '@/services/typesActivityStorage'
 import type { TypesWork } from '@/services/typesActivityStorage'
@@ -78,34 +78,15 @@ export const useTypesActivityStore = defineStore('types-activity', () => {
 
   function saveRecord (table: TableName, input: RecordInput, editedId?: number) {
     const { types, records } = work.value
-    const edited = records[table].find(row => row.id === editedId)
-    if (editedId !== undefined && !edited) return { success: false as const, errors: { record: 'Cet enregistrement n’existe plus.' } }
-
-    const result = buildRecord(table, input, types, records, edited)
-    if (result.success) {
-      records[table] = edited
-        ? records[table].map(row => row.id === editedId ? result.record : row)
-        : [...records[table], result.record]
-    }
-    return result
-  }
-
-  function replaceRecords (table: TableName, replacement: TypesWork['records'][TableName]) {
-    const reference = referenceLost(table, replacement, work.value.records)
-    if (reference?.table === table) {
-      return `Les données d’exemple de ${table} utilisent une clé absente de ${reference.target} (${reference.field.name}).`
-    }
-    if (reference) return `Une ligne de ${reference.table} utilise encore une clé de ${table} (${reference.field.name}).`
-    work.value.records[table] = replacement
-    return ''
+    return saveSimulatedRecord(table, input, types, records, editedId)
   }
 
   function removeRecord (table: TableName, id: number) {
-    return replaceRecords(table, work.value.records[table].filter(row => row.id !== id))
+    return replaceSimulatedRecords(table, work.value.records[table].filter(row => row.id !== id), work.value.records)
   }
 
   function resetRecords (table: TableName) {
-    return replaceRecords(table, initialRecords()[table])
+    return replaceSimulatedRecords(table, initialRecords()[table], work.value.records)
   }
 
   function restartGuided () {
@@ -137,7 +118,7 @@ export const useTypesActivityStore = defineStore('types-activity', () => {
   }
 
   function finishGuided () {
-    if (lastGuidedFrame.value && validatedTables.value.length > 0) work.value.guided.finished = true
+    if (lastGuidedFrame.value) work.value.guided.finished = true
   }
 
   function reset () {
