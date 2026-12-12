@@ -77,7 +77,9 @@
           Réinitialiser les données
         </v-btn>
       </header>
-      <p v-if="message" class="form-note" :class="{ 'field-error': operationFailed }" :role="operationFailed ? 'alert' : 'status'">{{ message }}</p>
+      <v-alert v-if="message" class="mt-3" :type="operationFailed ? 'error' : 'success'" variant="tonal" density="compact" :role="operationFailed ? 'alert' : 'status'">
+        {{ message }}
+      </v-alert>
       <p v-if="!records[table].length" class="form-note">Aucun enregistrement dans cette table.</p>
       <p v-if="constraints && displayedRows.some(row => Object.keys(row.errors).length)" class="form-note field-error" role="status">
         Des données sont incompatibles avec le modèle courant. Les valeurs sont conservées et les champs concernés sont signalés.
@@ -108,11 +110,18 @@
     <v-dialog :model-value="!!confirmAction" aria-labelledby="record-dialog-title" max-width="440" @update:model-value="!$event && (confirmAction = undefined)">
       <v-card v-if="confirmAction">
         <v-card-title id="record-dialog-title">{{ confirmAction.kind === 'delete' ? 'Supprimer cet enregistrement ?' : 'Réinitialiser les données ?' }}</v-card-title>
-        <v-card-text v-if="confirmAction.kind === 'reset'">Les données d’exemple de {{ table }} remplaceront les enregistrements actuels de cette table.</v-card-text>
-        <v-card-actions>
+        <v-card-text v-if="confirmAction.kind === 'reset'">
+          <p>Tu peux remplacer les enregistrements de {{ table }} par les exemples. Les lignes manquantes dont ils ont besoin seront ajoutées dans les tables liées.</p>
+          <p class="mt-2">Pour retrouver un jeu de données complet, tu peux aussi remplacer les enregistrements des six tables. Les choix de modélisation et la progression sont conservés.</p>
+        </v-card-text>
+        <v-card-actions class="flex-wrap">
           <v-spacer />
-          <v-btn @click="confirmAction = undefined">Annuler</v-btn>
-          <v-btn color="error" @click="applyConfirmation">Confirmer</v-btn>
+          <v-btn type="button" @click="confirmAction = undefined">Annuler</v-btn>
+          <template v-if="confirmAction.kind === 'reset'">
+            <v-btn type="button" color="error" @click="confirmReset(table)">Réinitialiser cette table</v-btn>
+            <v-btn type="button" color="error" @click="confirmReset('all')">Réinitialiser les six tables</v-btn>
+          </template>
+          <v-btn v-else type="button" color="error" @click="confirmDelete">Confirmer</v-btn>
         </v-card-actions>
       </v-card>
     </v-dialog>
@@ -123,7 +132,7 @@
 import { computed, ref, watch } from 'vue'
 import type { ModelConstraints } from '@/domain/constraints'
 import { cellKey, editorInputMode, editorInputType, formatCell, formatType, inputValue } from '@/domain/dataTypes'
-import { fieldId, pokemonModel } from '@/domain/pokemonModel'
+import { fieldId, pokemonModel, primaryField } from '@/domain/pokemonModel'
 import type { ModelField, TableName } from '@/domain/pokemonModel'
 import { recordErrors, referenceOptions, tableHasCompleteTypes } from '@/domain/records'
 import type { ModelTypes, RecordInput, RecordsByTable, SaveResult, SimulatedRecord } from '@/domain/records'
@@ -136,14 +145,23 @@ const props = defineProps<{
   constraints?: ModelConstraints
   saveRecord: (table: TableName, input: RecordInput, editedId?: number) => SaveResult
   removeRecord: (table: TableName, id: number) => string
-  resetRecords: (table: TableName) => string
+  resetRecords: (scope: TableName | 'all') => string
 }>()
 const emit = defineEmits<{ 'form-interaction': [] }>()
 const fields = computed(() => pokemonModel[props.table])
 const ready = computed(() => tableHasCompleteTypes(props.table, props.types))
-const displayedRows = computed(() => props.records[props.table].map(row => ({
-  ...row, errors: recordErrors(props.table, row, props.types, props.records, props.constraints),
-})))
+const primaryKeyOrder = new Intl.Collator('fr', { numeric: true })
+const displayedRows = computed(() => {
+  const table = props.table
+  const rows = props.records[table].map(row => ({
+    ...row, errors: recordErrors(table, row, props.types, props.records, props.constraints),
+  }))
+  if (table === 'Attaque' || table === 'Espece') {
+    const key = primaryField(table)!.name
+    rows.sort((first, second) => primaryKeyOrder.compare(inputValue(first.values[key]), inputValue(second.values[key])))
+  }
+  return rows
+})
 
 const editing = ref<SimulatedRecord>()
 const input = ref<RecordInput>({})
@@ -201,16 +219,25 @@ function save () {
   startNew()
 }
 
-function applyConfirmation () {
-  const action = confirmAction.value
-  if (!action) return
-  const error = action.kind === 'delete'
-    ? props.removeRecord(props.table, action.id)
-    : props.resetRecords(props.table)
+function showActionResult (error: string, success: string) {
   confirmAction.value = undefined
   operationFailed.value = Boolean(error)
-  message.value = error || (action.kind === 'delete' ? 'Enregistrement supprimé.' : 'Données d’exemple restaurées.')
-  if (!error && (action.kind === 'reset' || editing.value?.id === action.id)) startNew()
+  message.value = error || success
+}
+
+function confirmDelete () {
+  const action = confirmAction.value
+  if (action?.kind !== 'delete') return
+  const error = props.removeRecord(props.table, action.id)
+  showActionResult(error, 'Enregistrement supprimé.')
+  if (!error && editing.value?.id === action.id) startNew()
+}
+
+function confirmReset (scope: TableName | 'all') {
+  if (confirmAction.value?.kind !== 'reset') return
+  const error = props.resetRecords(scope)
+  showActionResult(error, scope === 'all' ? 'Données d’exemple restaurées dans les six tables.' : `Données d’exemple restaurées dans ${scope}.`)
+  if (!error) startNew()
 }
 
 watch(() => props.table, () => {

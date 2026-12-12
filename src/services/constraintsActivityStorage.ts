@@ -1,4 +1,5 @@
 import { guidedConstraintSteps } from '@/activities/constraints/guided'
+import { refreshUnmodifiedIndividuals } from '@/activities/pokemonRecords'
 import { canEditConstraint, isFieldConstraint } from '@/domain/constraints'
 import type { ModelConstraints } from '@/domain/constraints'
 import { fieldId, pokemonModel, tableNames } from '@/domain/pokemonModel'
@@ -7,7 +8,7 @@ import type { RecordsByTable } from '@/domain/records'
 import { isObject, isSavedRecords } from './savedRecords'
 
 const storageKey = 'labo:activity:4.2'
-const version = 4
+const version = 5
 // Rapproche les vues regroupées du tutoriel sans modifier le modèle ni les données sauvegardées.
 const legacyFrames = [[0, 0, 1, 1], [0, 0], [0, 0], [0, 0], [0, 0, 0], [0, 2, 2], [0], [0]]
 const editableFields = new Set(tableNames.flatMap(table =>
@@ -36,7 +37,7 @@ function readGuidedProgress (guided: unknown, savedVersion: number): Constraints
     typeof guided.step !== 'number' || !Number.isInteger(guided.step) ||
     typeof guided.frame !== 'number' || !Number.isInteger(guided.frame)) return
   const { finished } = guided
-  const step = savedVersion < version && guided.step === 7 ? 6 : guided.step
+  const step = savedVersion < 4 && guided.step === 7 ? 6 : guided.step
   let frame: number | undefined = guided.frame
   if (savedVersion === 1) frame = legacyFrames[guided.step]?.[frame]
   if (savedVersion === 3 && step === 0 && frame === 0) frame = 1
@@ -49,9 +50,13 @@ export function loadConstraintsWork (): { work?: ConstraintsWork, error?: string
     const stored = localStorage.getItem(storageKey)
     if (stored === null) return {}
     const parsed: unknown = JSON.parse(stored)
-    if (isObject(parsed) && (parsed.version === 1 || parsed.version === 2 || parsed.version === 3 || parsed.version === version) && isWork(parsed.work)) {
+    if (isObject(parsed) && typeof parsed.version === 'number' && Number.isInteger(parsed.version) &&
+      parsed.version >= 1 && parsed.version <= version && isWork(parsed.work)) {
       const guided = readGuidedProgress(parsed.work.guided, parsed.version)
-      if (guided) return { work: { ...parsed.work, guided } }
+      if (guided) {
+        const records = parsed.version < version ? refreshUnmodifiedIndividuals(parsed.work.records) : parsed.work.records
+        return { work: { ...parsed.work, records, guided } }
+      }
     }
     return { error: 'Le travail sauvegardé est incompatible. Le scénario initial a été chargé.' }
   } catch {

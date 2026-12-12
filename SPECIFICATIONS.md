@@ -142,9 +142,9 @@ La correction de référence est consultable uniquement si autorisée par le for
 
 Conserver localement, par activité, les choix de modélisation, enregistrements expérimentaux et progression guidée. Changer de table ou de mode ne perd pas le travail. Séparer les scénarios et ne pas propager des modifications entre activités sans transfert explicitement prévu. La persistance locale réelle ne doit pas être confondue avec la simulation du stockage de la 1.1.
 
-Prévoir une réinitialisation explicite qui restaure l'état initial prévu, avec confirmation avant perte de travail. Une réinitialisation ne doit pas modifier les réglages partagés du formateur ni les autres activités.
+Prévoir une réinitialisation explicite qui restaure l'état initial prévu, avec confirmation avant perte de travail. Une réinitialisation ne doit pas modifier les réglages partagés du formateur ni les autres activités. En 4.1 et 4.2, la réinitialisation des six tables est aussi possible depuis les enregistrements et conserve le travail de modélisation.
 
-La 4.1 démarre depuis le MLD simplifié. La 4.2 démarre et se réinitialise depuis le MLD typé de référence, avec ses propres données d’expérimentation.
+La 4.1 démarre depuis le MLD simplifié. La 4.2 démarre et se réinitialise depuis le MLD typé de référence, avec une copie indépendante du jeu de données initial de la 4.1.
 
 Les réglages formateur sont conservés côté service partagé (Supabase envisagé), accessibles en lecture selon les besoins et modifiables uniquement par le formateur autorisé. Les simulations et progrès des apprentis ne nécessitent pas de stockage distant.
 

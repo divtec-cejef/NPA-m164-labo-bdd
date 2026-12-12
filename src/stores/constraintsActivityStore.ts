@@ -2,12 +2,12 @@ import { defineStore } from 'pinia'
 import { computed, ref, watch } from 'vue'
 import { assessConstraints } from '@/activities/constraints/assessment'
 import { guidedConstraintSteps } from '@/activities/constraints/guided'
-import { initialConstraintRecords } from '@/activities/constraints/scenario'
+import { initialRecords } from '@/activities/pokemonRecords'
 import { canEditConstraint, constraintLabel, isFieldConstraint, referenceTypes } from '@/domain/constraints'
 import type { FieldConstraint } from '@/domain/constraints'
 import { fieldId, tableNames } from '@/domain/pokemonModel'
 import type { ModelField, TableName } from '@/domain/pokemonModel'
-import { replaceSimulatedRecords, saveSimulatedRecord } from '@/domain/records'
+import { replaceSimulatedRecords, restoreExampleRecords, saveSimulatedRecord } from '@/domain/records'
 import type { RecordInput } from '@/domain/records'
 import { loadConstraintsWork, saveConstraintsWork } from '@/services/constraintsActivityStorage'
 import type { ConstraintsWork } from '@/services/constraintsActivityStorage'
@@ -17,7 +17,7 @@ function initialProgress () {
 }
 
 function initialWork (): ConstraintsWork {
-  return { constraints: {}, records: initialConstraintRecords(), checked: [], guided: initialProgress() }
+  return { constraints: {}, records: initialRecords(), checked: [], guided: initialProgress() }
 }
 
 export const useConstraintsActivityStore = defineStore('constraints-activity', () => {
@@ -69,8 +69,16 @@ export const useConstraintsActivityStore = defineStore('constraints-activity', (
     return replaceSimulatedRecords(table, records[table].filter(row => row.id !== id), records)
   }
 
-  function resetRecords (table: TableName) {
-    return replaceSimulatedRecords(table, initialConstraintRecords()[table], work.value.records)
+  function resetRecords (scope: TableName | 'all') {
+    const examples = initialRecords()
+    if (scope === 'all') {
+      work.value.records = examples
+      return ''
+    }
+    const result = restoreExampleRecords(scope, examples, work.value.records)
+    if (!result.records) return result.error
+    work.value.records = result.records
+    return ''
   }
 
   function moveGuided (direction: -1 | 1) {

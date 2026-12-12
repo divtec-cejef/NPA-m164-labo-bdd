@@ -30,7 +30,7 @@
             <li v-for="{ field, id, type, feedback, guidedField, previewType, stereotype } in tableFields[table]" :key="id">
               <div v-if="readOnly" class="model-field" :class="{ 'with-stereotypes': constraints }">
                 <span v-if="field.key || stereotype" class="field-markers">
-                  <span v-if="field.key" class="field-key">{{ constraints ? `«${field.key}»` : field.key }}</span>
+                  <span v-if="field.key" class="field-key">«{{ field.key }}»</span>
                   <span v-if="stereotype" class="field-key">«{{ stereotype }}»</span>
                 </span>
                 <span class="field-name">{{ field.name }}</span>
@@ -53,7 +53,7 @@
                         @click="emit('select-field', table, field)"
                       >
                         <span v-if="field.key || stereotype" class="field-markers">
-                          <span v-if="field.key" class="field-key">{{ constraints ? `«${field.key}»` : field.key }}</span>
+                          <span v-if="field.key" class="field-key">«{{ field.key }}»</span>
                           <span v-if="stereotype" class="field-key">«{{ stereotype }}»</span>
                         </span>
                         <span class="field-name">{{ field.name }}</span>
@@ -283,7 +283,7 @@ function typedCount (table: TableName) {
 
 .model-field {
   display: grid;
-  grid-template-columns: 27px minmax(0, 1fr) auto 15px;
+  grid-template-columns: 34px minmax(0, 1fr) auto 15px;
   align-items: center;
   gap: 4px;
   width: 100%;

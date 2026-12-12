@@ -4,7 +4,7 @@ import { fieldId, pokemonModel, relationships } from '@/domain/pokemonModel'
 import type { ModelField, TableName } from '@/domain/pokemonModel'
 import { foreignKeyTypeError } from '@/domain/records'
 import type { ModelTypes } from '@/domain/records'
-import { initialRecords } from './scenario'
+import { initialRecords } from '@/activities/pokemonRecords'
 
 export type FeedbackLevel = 'adapted' | 'warning' | 'blocked'
 interface Feedback {

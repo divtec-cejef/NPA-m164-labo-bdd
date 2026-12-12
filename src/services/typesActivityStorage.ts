@@ -1,4 +1,5 @@
 import { guidedSteps } from '@/activities/types/guided'
+import { refreshUnmodifiedIndividuals } from '@/activities/pokemonRecords'
 import { typeNames } from '@/domain/dataTypes'
 import type { DataType } from '@/domain/dataTypes'
 import { fieldId, pokemonModel, tableNames } from '@/domain/pokemonModel'
@@ -7,7 +8,7 @@ import type { ModelTypes, RecordsByTable } from '@/domain/records'
 import { isObject, isSavedRecords } from './savedRecords'
 
 const STORAGE_KEY = 'labo:activity:4.1'
-const VERSION = 2
+const VERSION = 3
 
 // Correspondance des vues renumérotées dans les sauvegardes de la version 1.
 const legacyFrames: Partial<Record<number, readonly number[]>> = {
@@ -66,9 +67,12 @@ export function loadTypesWork (): { work?: TypesWork, error?: string } {
     const stored = localStorage.getItem(STORAGE_KEY)
     if (stored === null) return {}
     const parsed: unknown = JSON.parse(stored)
-    if (isObject(parsed) && (parsed.version === 1 || parsed.version === VERSION) && isWork(parsed.work)) {
+    if (isObject(parsed) && (parsed.version === 1 || parsed.version === 2 || parsed.version === VERSION) && isWork(parsed.work)) {
       const guided = readGuidedProgress(parsed.work.guided, parsed.version === 1)
-      if (guided) return { work: { ...parsed.work, guided } }
+      if (guided) {
+        const records = parsed.version < VERSION ? refreshUnmodifiedIndividuals(parsed.work.records) : parsed.work.records
+        return { work: { ...parsed.work, records, guided } }
+      }
     }
     return { error: 'Le travail sauvegardé est incompatible. Le scénario initial a été chargé.' }
   } catch {

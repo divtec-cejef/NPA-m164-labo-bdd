@@ -75,7 +75,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { guidedSteps } from '@/activities/types/guided'
-import { initialRecords } from '@/activities/types/scenario'
+import { initialRecords } from '@/activities/pokemonRecords'
 import { formatCell, formatType, parseInput } from '@/domain/dataTypes'
 import { pokemonModel } from '@/domain/pokemonModel'
 import { useTypesActivityStore } from '@/stores/typesActivityStore'

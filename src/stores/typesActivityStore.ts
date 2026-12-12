@@ -3,12 +3,12 @@ import { computed, ref, watch } from 'vue'
 import { affectedTables, assessTable } from '@/activities/types/assessment'
 import type { TableAssessment } from '@/activities/types/assessment'
 import { guidedSteps } from '@/activities/types/guided'
-import { initialRecords } from '@/activities/types/scenario'
+import { initialRecords } from '@/activities/pokemonRecords'
 import { isIntegerType, typeParametersError } from '@/domain/dataTypes'
 import type { DataType } from '@/domain/dataTypes'
 import { fieldId, tableNames } from '@/domain/pokemonModel'
 import type { ModelField, TableName } from '@/domain/pokemonModel'
-import { replaceSimulatedRecords, saveSimulatedRecord } from '@/domain/records'
+import { replaceSimulatedRecords, restoreExampleRecords, saveSimulatedRecord } from '@/domain/records'
 import type { RecordInput } from '@/domain/records'
 import { loadTypesWork, saveTypesWork } from '@/services/typesActivityStorage'
 import type { TypesWork } from '@/services/typesActivityStorage'
@@ -85,8 +85,16 @@ export const useTypesActivityStore = defineStore('types-activity', () => {
     return replaceSimulatedRecords(table, work.value.records[table].filter(row => row.id !== id), work.value.records)
   }
 
-  function resetRecords (table: TableName) {
-    return replaceSimulatedRecords(table, initialRecords()[table], work.value.records)
+  function resetRecords (scope: TableName | 'all') {
+    const examples = initialRecords()
+    if (scope === 'all') {
+      work.value.records = examples
+      return ''
+    }
+    const result = restoreExampleRecords(scope, examples, work.value.records)
+    if (!result.records) return result.error
+    work.value.records = result.records
+    return ''
   }
 
   function restartGuided () {

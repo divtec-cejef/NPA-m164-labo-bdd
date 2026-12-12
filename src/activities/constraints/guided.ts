@@ -6,7 +6,7 @@ import { pokemonModel } from '@/domain/pokemonModel'
 import type { TableName } from '@/domain/pokemonModel'
 import { saveSimulatedRecord } from '@/domain/records'
 import type { RecordInput } from '@/domain/records'
-import { initialConstraintRecords } from './scenario'
+import { initialRecords } from '@/activities/pokemonRecords'
 
 type Demo = 'presence' | 'mandatory' | 'unique' | 'uniqueNull' | 'identifier' | 'composite' | 'references'
 interface Frame {
@@ -168,7 +168,7 @@ export function constraintDemonstration (demo: Demo) {
   const table: TableName = demo === 'composite' ? 'Dresseur' : demo === 'references' ? 'Individu' : 'Espece'
   const experiments = demo === 'composite' ? compositeTests : demo === 'references' ? referenceTests : speciesTests[demo]
   return experiments.map(({ label, description, constraints, trials }) => {
-    const records = initialConstraintRecords()
+    const records = initialRecords()
     return {
       table,
       label,

@@ -159,6 +159,36 @@ export function replaceSimulatedRecords (table: TableName, replacement: Simulate
   return ''
 }
 
+export function restoreExampleRecords (table: TableName, examples: RecordsByTable, records: RecordsByTable) {
+  const next = { ...records, [table]: examples[table] }
+  const pending: [TableName, SimulatedRecord[]][] = [[table, next[table]]]
+
+  // Ajouter uniquement les lignes d’exemple nécessaires aux références sortantes.
+  for (const [source, rows] of pending) {
+    for (const { field, target, primary } of relationships.filter(link => link.table === source)) {
+      for (const row of rows) {
+        const value = row.values[field.name]
+        if (value === null || next[target].some(item => sameValue(item.values[primary.name], value))) continue
+        const example = examples[target].find(item => sameValue(item.values[primary.name], value))
+        if (!example) return { error: `La référence de ${source} vers ${target} est absente (${field.name}).` }
+        // L’identifiant interne est distinct de la PK et peut déjà appartenir à une autre ligne.
+        const id = next[target].some(item => item.id === example.id)
+          ? Math.max(...next[target].map(item => item.id)) + 1
+          : example.id
+        const restored = { ...example, id }
+        next[target] = [...next[target], restored]
+        pending.push([target, [restored]])
+      }
+    }
+  }
+
+  const reference = referenceLost(table, next[table], next)
+  if (reference) {
+    return { error: `Une ligne de ${reference.table} utilise encore une clé de ${table} (${reference.field.name}). Tu peux réinitialiser toutes les tables ensemble.` }
+  }
+  return { records: next }
+}
+
 export function referenceLost (table: TableName, replacement: SimulatedRecord[], records: RecordsByTable) {
   const next = { ...records, [table]: replacement }
   return relationships.find(({ table: source, field, target, primary }) =>

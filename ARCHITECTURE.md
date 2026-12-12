@@ -42,7 +42,9 @@ Le catalogue relie un identifiant stable, par exemple `4.1`, à son cours, à so
 
 Sauvegarder par activité un document JSON versionné dans `localStorage`, avec les choix de modélisation, les enregistrements simulés et la progression guidée. À la restauration, vérifier la version et la structure avant de charger le document. En cas d’échec d’écriture, conserver le travail en mémoire et signaler que sa reprise après actualisation est incertaine. Une réinitialisation confirmée agit sur l’activité concernée.
 
-À l’initialisation ou à la réinitialisation de 4.2, utiliser le MLD typé de référence et les enregistrements de son scénario. Les deux activités sauvegardent leur progression et leurs enregistrements indépendamment.
+À l’initialisation ou à la réinitialisation de 4.2, utiliser le MLD typé de référence et une nouvelle copie du jeu de données initial commun à la 4.1 et à la 4.2. Les deux activités sauvegardent leur progression et leurs enregistrements indépendamment.
+
+Au chargement d’une ancienne sauvegarde, mettre à jour les clés étrangères d’Individu si les dix lignes correspondent au jeu d’exemple précédent et que les nouvelles références existent. Les tables personnalisées restent chargées telles quelles.
 
 La 4.1 conserve sous `labo:activity:4.1` les types choisis, les enregistrements, les tables contrôlées, l’étape guidée et la vue atteinte dans cette étape. Les démonstrations du tutoriel utilisent des exemples temporaires et mettent en évidence les zones du simulateur. Les contrôles sont recalculés à partir des types restaurés. Les nombres qui demandent une représentation exacte sont conservés sous forme de chaînes numériques typées pour garantir une reprise sans perte de précision.
 
